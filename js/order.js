@@ -233,7 +233,12 @@ const canAskReturn = (o) => !!cloud.sb && o.synced && !String(o.id).startsWith('
 const returnPanel = (o) => canAskReturn(o) ? `<section class="panel stack" id="ret-box" data-ret="${esc(o.id)}" aria-labelledby="ret-h" style="margin-top:var(--space-5)"><h2 class="h-block" id="ret-h">Báo lỗi đơn: hoàn tiền hoặc làm lại</h2><p class="muted" data-ret-body>Đang tải…</p></section>` : '';
 
 // dòng "Hoàn về …" của một khoản hoàn; chưa có nơi nhận thì mời khách khai
-const destRow = (o, f) => f.dest ? `<span>Hoàn về: <b>${esc(destText(f.dest))}</b>${f.status === 'PENDING' ? ` <button class="btn btn--sm" type="button" data-dest-open="${esc(o.id)}" data-refund="${f.id}">Đổi</button>` : ''}</span>`
+// đơn trả bằng cổng thử nghiệm (SePay sandbox, MoMo test): hoàn tự động về nguồn, mô phỏng API hoàn tiền (supabase/hoan-tien-sandbox.sql)
+const isSandboxPay = (o) => ['sepay_sandbox', 'momo_sandbox', 'momo_card'].includes(o?.pay);
+const isSimRefund = (f) => /^SANDBOX-/i.test(f?.provider_ref || '');
+const SIM_DEST = 'Nguồn thanh toán gốc (mô phỏng)';
+const destRow = (o, f) => isSimRefund(f) || (isSandboxPay(o) && !f.dest) ? `<span>Hoàn về: <b>${SIM_DEST}</b> <span class="badge badge--new">Mô phỏng</span></span>`
+  : f.dest ? `<span>Hoàn về: <b>${esc(destText(f.dest))}</b>${f.status === 'PENDING' ? ` <button class="btn btn--sm" type="button" data-dest-open="${esc(o.id)}" data-refund="${f.id}">Đổi</button>` : ''}</span>`
   : f.status === 'PENDING' ? `<span class="dest-need">LaCa cần biết nơi nhận tiền hoàn của bạn. <button class="btn btn--sm btn--dark" type="button" data-dest-open="${esc(o.id)}" data-refund="${f.id}">Cung cấp tài khoản nhận hoàn tiền</button></span>` : '';
 async function loadReturns(o) {
   const box = $(`#ret-box[data-ret="${CSS.escape(o.id)}"]`); if (!box) return;
@@ -277,10 +282,10 @@ function rcptHTML(o, f, refunded) {
     <table class="rcpt__tbl"><tbody>${row('Đơn hàng', `#${esc(o.id)}`)}${o.name ? row('Khách hàng', esc(o.name)) : ''}${row('Số tiền hoàn', money(f.amount), 'rcpt__amt')}
     ${row('Đã hoàn / đã thanh toán', `${money(refunded)} / ${money(o.total)}`)}${row('Hoàn qua', esc(RCPT_METHOD[f.method || o.pay] || PAY[f.method || o.pay]?.[0] || f.method || ''))}
     ${row('Lý do', f.return_id ? `Yêu cầu báo lỗi đơn #${esc(f.return_id)}` : 'Huỷ đơn đã thanh toán')}
-    ${f.dest ? row('Hoàn về', esc(destText(f.dest))) : ''}
+    ${isSimRefund(f) ? row('Hoàn về', `${SIM_DEST}`) : f.dest ? row('Hoàn về', esc(destText(f.dest))) : ''}
     ${f.provider_ref ? row('Mã giao dịch', `<code>${esc(f.provider_ref)}</code>`) : ''}${f.completed_at ? row('Thời gian hoàn', rcptTime(f.completed_at)) : ''}
     ${row('Trạng thái', '✓ Hoàn tiền thành công', 'rcpt__ok')}</tbody></table>
-    <p class="rcpt__foot">Biên lai điện tử do LaCa Coffee phát hành.${f.provider_ref ? ' Đối chiếu mã giao dịch với lịch sử giao dịch trong app ngân hàng / MoMo của bạn.' : ''} Hỗ trợ: 1900 2232.</p></div>`;
+    <p class="rcpt__foot">${isSimRefund(f) ? '<b>MÔ PHỎNG:</b> đơn trả bằng cổng thanh toán thử nghiệm (sandbox), khoản hoàn được ghi nhận tự động và không phát sinh tiền thật. ' : ''}Biên lai điện tử do LaCa Coffee phát hành.${f.provider_ref && !isSimRefund(f) ? ' Đối chiếu mã giao dịch với lịch sử giao dịch trong app ngân hàng / MoMo của bạn.' : ''} Hỗ trợ: 1900 2232.</p></div>`;
 }
 // CSS riêng cho bản in (iframe ẩn), không phụ thuộc giao diện sáng/tối của trang
 const RCPT_PRINT_CSS = `body{margin:0;padding:24px;font:14px/1.5 'Be Vietnam Pro',Arial,sans-serif;color:#221a17}.rcpt{max-width:520px;margin:0 auto;border:2px solid #221a17;border-radius:12px;overflow:hidden}
@@ -437,7 +442,7 @@ function openReturn(id) {
       <fieldset class="oedit-dlg__opts"><legend class="h-block" style="font-size:15px">Bạn muốn LaCa xử lý thế nào?</legend>
         <label class="oedit-dlg__opt"><input type="radio" name="ret-want" value="remake" checked><span><b>Làm lại cả đơn</b><small>LaCa pha lại toàn bộ đơn và giao tới bạn, miễn phí</small></span></label>
         <label class="oedit-dlg__opt"><input type="radio" name="ret-want" value="refund"${paid && refundable > 0 ? '' : ' disabled'}><span><b>Hoàn tiền cả đơn · ${money(refundable)}</b><small>${paid && refundable > 0 ? 'Hoàn toàn bộ số tiền bạn đã trả (gồm phí giao hàng), về phương thức bạn đã thanh toán; đơn tiền mặt hoàn tại cửa hàng' : 'Đơn chưa thanh toán hoặc đã được hoàn đủ'}</small></span></label></fieldset>
-      <div data-dest-wrap hidden>${destForm(o)}</div>
+      <div data-dest-wrap hidden>${isSandboxPay(o) ? '<p class="dest-sim">Đơn trả bằng cổng <b>thử nghiệm</b>: khi LaCa duyệt, tiền tự hoàn về <b>nguồn thanh toán gốc</b> (mô phỏng API hoàn tiền của cổng, không phát sinh tiền thật). Bạn không cần khai tài khoản.</p>' : destForm(o)}</div>
       <div class="field"><span style="font-size:13px;font-weight:600">Ảnh món bị lỗi <small class="subtle">(bắt buộc, 1–${RET_MAX_PHOTOS} ảnh)</small></span><div class="ret-phs" data-ret-photos></div></div>
       <label class="field"><span style="font-size:13px;font-weight:600">Mô tả thêm <small class="subtle">(giúp LaCa xử lý nhanh hơn)</small></span><textarea id="ret-note" rows="3" maxlength="500" placeholder="VD: ly Cà Phê Muối bị đổ gần nửa khi nhận"></textarea></label>
       <p class="ferr oedit-dlg__err" role="alert"></p>
@@ -454,7 +459,7 @@ async function sendReturn(dlg) {
   if (!reason) { err.textContent = 'Chọn lý do để LaCa xử lý đúng.'; return; }
   if (reason === 'other' && note.length < 5) { err.textContent = 'Ghi rõ vấn đề ở phần mô tả nhé.'; $('#ret-note', dlg).focus(); return; }
   let dest = null;
-  if (want === 'refund') { const r = destRead(dlg); if (r.err) { err.textContent = r.err; r.el?.focus(); return; } dest = r.dest; }
+  if (want === 'refund' && !isSandboxPay(o)) { const r = destRead(dlg); if (r.err) { err.textContent = r.err; r.el?.focus(); return; } dest = r.dest; }
   if (!retPhotos.length) { err.textContent = 'Thêm ít nhất 1 ảnh món bị lỗi.'; $('[data-ret-file]', dlg)?.closest('label')?.focus(); return; }
   btn.disabled = true; $('span', btn).textContent = 'Đang tải ảnh…';
   const paths = [];
@@ -471,6 +476,6 @@ async function sendReturn(dlg) {
     const { error } = await cloud.sb.rpc('request_return', { p_order_id: o.id, p_phone: o.phone || '', p_reason: reason, p_note: note, p_photos: paths, p_resolution: want, p_dest: dest });
     if (error) throw error;
   } catch (e) { err.textContent = e.message || 'Chưa gửi được, thử lại sau nhé.'; btn.disabled = false; $('span', btn).textContent = 'Gửi yêu cầu'; return; }
-  dlg.close(); toast(`Đã gửi yêu cầu cho đơn #${o.id}. LaCa sẽ phản hồi sớm.`); loadReturns(o);
+  dlg.close(); toast(`Đã gửi yêu cầu cho đơn #${o.id}. ${want === 'refund' && isSandboxPay(o) ? 'Khi LaCa duyệt, tiền tự hoàn về nguồn thanh toán (mô phỏng).' : 'LaCa sẽ phản hồi sớm.'}`); loadReturns(o);
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-ret-open]'); if (b) openReturn(b.dataset.retOpen); });

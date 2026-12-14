@@ -88,3 +88,4 @@
 .dest__f[hidden] { display: none; }
 .dest__f .field > span { font-size: 13px; font-weight: 600; }
 .dest-need { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #FFF4D6; font-weight: 600; }
+.dest-sim { margin: 0; padding: 12px 14px; border: 1.5px dashed rgba(34,26,23,.3); border-radius: 12px; background: #F3F8DA; font-size: 14px; }

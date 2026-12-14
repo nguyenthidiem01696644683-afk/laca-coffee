@@ -136,7 +136,9 @@ const ADM = {
         // số tiền do database tự tính khi duyệt (order_refundable = đã trả − đã/đang hoàn), admin không nhập
         const v = await admAsk({ title: `Hoàn tiền cả đơn #${r.order_id}`, body: `Hoàn <b>toàn bộ</b> số khách đã trả còn chưa hoàn${r.requested_amount ? `: <b>${money(r.requested_amount)}</b>` : ''} (tổng đơn ${money(r.orders?.total || 0)} · ${esc(PAY[r.orders?.pay]?.[0] || r.orders?.pay || '')}). Hệ thống tự tính lại lúc duyệt, không sửa số tiền được. Nhớ xem ảnh khách gửi trước khi duyệt.`, ok: 'Duyệt & tạo khoản hoàn',
           fields: [['note', 'Ghi chú gửi khách (không bắt buộc)', 'text', '']] });
-        if (v) return admRpc('admin_decide_return', { p_id: r.id, p_approve: true, p_amount: 0, p_note: v.note }, 'Đã duyệt, khoản hoàn tiền đang chờ ở mục Hoàn tiền');
+        if (v) return admRpc('admin_decide_return', { p_id: r.id, p_approve: true, p_amount: 0, p_note: v.note }, ADM_SANDBOX.includes(r.orders?.pay)
+          ? 'Đã duyệt · Hoàn tiền thành công (mô phỏng): đơn trả bằng cổng thử nghiệm, tiền tự hoàn về nguồn. Khách đã nhận biên lai.'
+          : 'Đã duyệt, khoản hoàn tiền đang chờ ở mục Hoàn tiền');
       }
       if (act === 'reject') {
         const v = await admAsk({ title: `Từ chối yêu cầu #${r.id}`, ok: 'Từ chối', fields: [['note', 'Lý do từ chối (khách sẽ thấy)', 'text', '', 1]] });
@@ -145,7 +147,7 @@ const ADM = {
     } },
   refunds: { title: 'Hoàn tiền', one: 'khoản hoàn', table: 'refunds', sql: 'olm-level2.sql', key: 'id', order: 'created_at', readOnly: 1,
     select: '*, orders(name, phone, total, pay)',
-    note: 'Khoản hoàn từ yêu cầu trả hàng đã duyệt, hoặc tự tạo khi đơn đã thanh toán online bị huỷ. Web không tự chuyển tiền: chuyển cho khách qua app ngân hàng / MoMo (hoặc tiền mặt) trước, rồi bấm "Đã hoàn tiền" và nhập mã giao dịch. Khách nhận biên lai hoàn tiền qua email và ở trang theo dõi đơn.',
+    note: 'Khoản hoàn từ yêu cầu trả hàng đã duyệt, hoặc tự tạo khi đơn đã thanh toán online bị huỷ. Đơn trả bằng cổng thử nghiệm (SePay sandbox, MoMo test) được hoàn tự động về nguồn thanh toán (mô phỏng, mã SANDBOX-…). Đơn VietQR / COD: web không tự chuyển tiền, chuyển cho khách qua app ngân hàng / MoMo (hoặc tiền mặt) trước, rồi bấm "Đã hoàn tiền" và nhập mã giao dịch. Khách nhận biên lai hoàn tiền qua email và ở trang theo dõi đơn.',
     cols: [['Khoản', (r) => `<b>#${r.id}</b><br><span class="subtle">${admDate(r.created_at)}</span>`],
       ['Đơn', (r) => `<b>#${esc(r.order_id)}</b><br><span class="subtle">${esc(r.orders?.name || '')} · ${esc(r.orders?.phone || '')}</span>`],
       ['Hoàn qua', (r) => `${esc(PAY[r.method]?.[1] || r.method)}${r.return_id ? `<br><span class="subtle">Yêu cầu #${r.return_id}</span>` : '<br><span class="subtle">Huỷ đơn đã thanh toán</span>'}`],
@@ -437,7 +439,10 @@ async function admTrack(o) {
  * Khách tự khai (SePay không cho biết tài khoản người chuyển). Admin quét mã VietQR bằng app ngân hàng của quán để
  * chuyển đúng tài khoản, đúng số tiền; tên chủ tài khoản do khách khai nên đối chiếu với tên app ngân hàng hiện ra. */
 const admDestText = (r) => r.dest_type === 'cash' ? 'Tiền mặt tại cửa hàng' : r.dest_type === 'momo' ? `Ví MoMo ${r.dest_account}` : r.dest_type === 'bank' ? `${r.dest_bank_name} · ${r.dest_account} · ${r.dest_name}` : '';
-const admDestCell = (r) => r.dest_type ? `<b>${esc(r.dest_type === 'bank' ? r.dest_bank_name : r.dest_type === 'momo' ? 'Ví MoMo' : 'Tiền mặt')}</b>${r.dest_account ? `<br><span style="font-family:Consolas,monospace">${esc(r.dest_account)}</span>` : ''}${r.dest_name ? `<br><span class="subtle">${esc(r.dest_name)}</span>` : ''}`
+// đơn trả bằng cổng thử nghiệm: hoàn tự động về nguồn (supabase/hoan-tien-sandbox.sql)
+const ADM_SANDBOX = ['sepay_sandbox', 'momo_sandbox', 'momo_card'];
+const admDestCell = (r) => /^SANDBOX-/i.test(r.provider_ref || '') || (!r.dest_type && ADM_SANDBOX.includes(r.orders?.pay)) ? '<b>Nguồn thanh toán gốc</b><br><span class="badge badge--new">Mô phỏng</span>'
+  : r.dest_type ? `<b>${esc(r.dest_type === 'bank' ? r.dest_bank_name : r.dest_type === 'momo' ? 'Ví MoMo' : 'Tiền mặt')}</b>${r.dest_account ? `<br><span style="font-family:Consolas,monospace">${esc(r.dest_account)}</span>` : ''}${r.dest_name ? `<br><span class="subtle">${esc(r.dest_name)}</span>` : ''}`
   : r.status === 'PENDING' && r.method !== 'cod' ? '<span class="adm-ship-find">Chờ khách cung cấp</span>' : '<span class="subtle">—</span>';
 function admRefundQr(r) {
   const info = `LACA HOAN TIEN ${r.order_id}`.slice(0, 50);

@@ -51,7 +51,7 @@ type Job = { id: number; order_id: string; kind: string; to_email: string; to_na
 export type Refund = { id: number; amount: number; method: string; provider_ref: string | null; completed_at: string | null; refunded: number;
   dest_type?: string | null; dest_bank_name?: string | null; dest_account?: string | null; dest_name?: string | null };
 // nơi nhận tiền hoàn (supabase/tai-khoan-hoan-tien.sql), che số tài khoản: ••••2031
-const destLine = (rf: Refund) => !rf.dest_type ? "" : rf.dest_type === "cash" ? "Tiền mặt tại cửa hàng"
+const destLine = (rf: Refund) => /^SANDBOX-/i.test(rf.provider_ref ?? "") ? "Nguồn thanh toán gốc (mô phỏng – cổng thử nghiệm, không phát sinh tiền thật)" : !rf.dest_type ? "" : rf.dest_type === "cash" ? "Tiền mặt tại cửa hàng"
   : `${rf.dest_type === "momo" ? "Ví MoMo" : rf.dest_bank_name ?? ""} ••••${String(rf.dest_account ?? "").slice(-4)}${rf.dest_name ? ` · ${rf.dest_name}` : ""}`;
 
 const RF_METHOD: Record<string, string> = {
