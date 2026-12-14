@@ -1,0 +1,279 @@
+/* Giao diện tối (nâu đen): chỉ nền trang, header và chữ trên nền tối đổi màu */
+@layer reset, paper-surfaces;
+@layer paper-surfaces {
+:root[data-mode="dark"] :is(.hero__frame--still) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(#acct-btn.is-in) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(#acct-btn[aria-current]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.a11y__row) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.a11y__row input) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.a11y__row input:checked) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.addr) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.alert--crit) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.alert--warn) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.anav a .pill__n) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.anav a[aria-current]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.auth__demo) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.auth__product) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.auth__why) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.avatar) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.badge--cancel) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.badge--done) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.badge--making) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.badge--new) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.badge--shipping) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.bar--today i) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.benefits .ico) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.board__h i) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.brow__add:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.brow__new) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.btn) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.btn--add) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.btn--compare[aria-pressed="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.btn--ghost[aria-pressed="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.btn--lime) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.card) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.card-fields) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.card-prev) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.card__img.is-loaded) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.card__out) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cart) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cat) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cat:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cat:hover .cat__icon) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cdlg) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cdlg__ico) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.check input) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.check input:checked) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.chip) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.chip span) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.citem) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cmp .best) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.co-acct) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.compare-tray) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.count__cell) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.countdown-card) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.cta-band) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.deal) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.dhero__deal) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.dhero__timer) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.drawer__close) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.dtab) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.empty-state .bigmark) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evact) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evbadge) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evcal) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evcal__bar i) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evcal__i[aria-current="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evcount__b) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evpill) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evpill--live) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evpolaroid) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evrules details) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evtab) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evtape) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.evx[data-ev="halloween"] .evhero .btn--go) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fact) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fact--stock.is-low) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fact--stock.is-out) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fav) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fback) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fback:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fibo .fibo__t.card .card__body) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fibo__t--cta) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.flash) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.fmini) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.footer__brand span) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gcheck) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gcheck__in input) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.glass) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gticket) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gticket__code) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.guest-upsell) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__cap) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__capadd:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__cup) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__cup .gw__tag) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__hint) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__nav) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__nav:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__phi) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__phi[aria-pressed="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__size) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__size[aria-pressed="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.gw__tab) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.header) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero .btn:not(.btn--dark)) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero__controls .hero__dots) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero__dot:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero__dot[aria-current="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero__frame) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero__nav .iconbtn) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero__nav .iconbtn:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hero__tag) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hpath) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hs__add:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hsearch__box) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.hsearch__field) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.ingredients b) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.input) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.input[aria-invalid="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.jbar__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.jbar__s--now .jbar__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.kpi) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.live-dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.logo__mark) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.lucky__prize) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.mgroup__count) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.mgroup__head) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.mjump button) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.mjump button:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.nav a[aria-current]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.nb__old) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.new4u__intro) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.newbox) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.note) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.oedit) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.oedit-dlg textarea) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.oedit__ring b) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.opt input:checked + span) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.opt span) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.opt span:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.ordercard) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.ordercard--live) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.panel) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.panel--card) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.paylogo--card) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.paylogo--cod) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.payqr__code) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.payqr__info) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.payqr__ok > .ico) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.pdp__photo) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.pill) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.pill[aria-pressed="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.pill[aria-pressed="true"] .pill__n) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.policy__table th) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.post) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.post__body .tag:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.progress) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.progress i) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.promo) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.promo .btn) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.pw__toggle:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.qtile) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.qty) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.rcard) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.rcard:has(input:checked)) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.rcard:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.rcard__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.refund-note) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.result__banner) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.result__banner--fail) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.review-block) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.search) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.search__hint button:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.select) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.ship-note) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.slot--live .slot__badge) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.snav a) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.snav a[aria-current]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.snav__admin) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.social a) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sold--sm .sold__bar i) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sold__bar) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sp__info) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sp__t) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.spot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sso__btn) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stamp) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stamp--gift) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stamps li) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stats-row) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.status-card) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stay__code) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stay__ico) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stay__ticket) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.step--current .step__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.step__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sticker) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sticker--blue) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sticker--paper) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.sticker--pink) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.stock-low) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.store) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.story__art) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.tab[aria-selected="true"]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.tag) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.tag--lime) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.ticker__cta:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.ticket__flag) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.tl--done .tl__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.tl--now .tl__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.tl__dot) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.toast) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.trial) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.trial-ok) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.usual) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.usual i) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.value) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.vapplied) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.verified) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.vibe) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.viewtoggle button) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.voucher) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.voucher--blue .voucher__stub) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.voucher--lime .voucher__stub) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.voucher--pink .voucher__stub) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.voucher__body .btn) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.voucher__body .btn[data-saved]) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.voucher__stub) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(.vsuggest button:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is([data-page="home"] .band--ink .more .btn) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is([data-page="home"] .band--lime) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is([data-page="home"] .cat:hover) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is([data-page="home"] .cat:hover .cat__icon) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(a.sr:focus) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(kbd) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] :is(select.input) { color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+}
+/* ===== Dark mode (nâu đen): page + header + cream bands only ===== */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #1E1512; --surface-header: #1E1512; --paper: none;
+  --ink-muted: #D9C9B8; --ink-subtle: #BBA996;
+}
+:root[data-mode="dark"] body { background: radial-gradient(120% 80% at 30% 0%, #33241D 0%, #1E1512 60%) fixed, #1E1512; color: #F4E9DC; }
+:root[data-mode="dark"] .header { background: rgba(30, 21, 18, .9); border-bottom-color: #4A3A31; }
+:root[data-mode="dark"] .header :is(.nav a:not([aria-current]), .iconbtn, .logo) { color: #F4E9DC; }
+:root[data-mode="dark"] :focus-visible { outline-color: var(--lime); }
+/* the mode switch */
+.modebtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.modebtn svg { width: 19px; height: 19px; }
+:root[data-mode="dark"] .modebtn { border-color: #F4E9DC; }
+[data-mode-toggle] .mode-sun { display: none; }
+:root[data-mode="dark"] [data-mode-toggle] .mode-sun { display: inline; }
+:root[data-mode="dark"] [data-mode-toggle] .mode-moon { display: none; }
+.sheet__mode { margin-top: 8px; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* text that sits straight on the dark page */
+:root[data-mode="dark"] :is(.cat__name, .hero__lead, .pagehead__lead, .mgroup__head h3, .mgroup__n, .crumbs span[aria-current], .jbar__t, .about-hero p) { color: #F4E9DC; }
+/* sheets and dialogs that use the page colour stay paper-light */
+:root[data-mode="dark"] :is(.modal, .drawer, .pill__n, .search__clear, .trial) { --bg: #FAF6EA; color: var(--ink); --ink-muted: #5A5454; --ink-subtle: #6A625E; }
+:root[data-mode="dark"] .cat__note { color: var(--lime); }
+:root[data-mode="dark"] .mgroup__head { border-bottom-color: #4A3A31; }
+
+:root[data-mode="dark"] :is(.mgroup__head, .cat__count, .evtab[disabled], .evtab[disabled] .evpill--off, .gw__tab--all) { color: #CDBBA8; --ink-muted: #CDBBA8; --ink-subtle: #CDBBA8; }
+:root[data-mode="dark"] .mgroup__head p { color: #CDBBA8; }
+:root[data-mode="dark"] :is(.req, .cart-clear__btn) { color: #FF8CC0; }
+:root[data-mode="dark"] .evx[data-ev="2010"] { --hero-mut: #5A5454; }
+:root[data-mode="dark"] .header .iconbtn { border-color: #6B584C; }
+/* big outlined display words (drip) and links that sit on the dark page */
+:root[data-mode="dark"] .drip { color: #F4E9DC; }
+:root[data-mode="dark"] [data-tabjump="rev"] { color: #F4E9DC; }
+:root[data-mode="dark"] .hnote { color: #D9C9B8; }
+:root[data-mode="dark"] .hero .btn:not(.btn--dark) { background: #FFFCF4; color: var(--ink); }
+:root[data-mode="dark"] .hnote svg { stroke: #D9C9B8; }
+:root[data-mode="dark"] .header .actions .iconbtn[aria-current] { color: var(--ink); } /* the current-page icon sits on a lime fill */
+:root[data-mode="dark"] :is(.btn--dark, .btn--go):not(:is(.hero__frame--still, #acct-btn.is-in, #acct-btn[aria-current], .a11y__row, .a11y__row input, .a11y__row input:checked, .addr, .alert--crit, .alert--warn, .anav a .pill__n, .anav a[aria-current], .auth__demo, .auth__product, .auth__why, .avatar, .badge--cancel, .badge--done, .badge--making, .badge--new, .badge--shipping, .bar--today i, .benefits .ico, .board__h i, .brow__add:hover, .brow__new, .btn, .btn--add, .btn--compare[aria-pressed="true"], .btn--ghost[aria-pressed="true"], .btn--lime, .card, .card-fields, .card-prev, .card__img.is-loaded, .card__out, .cart, .cat, .cat:hover, .cat:hover .cat__icon, .cdlg, .cdlg__ico, .check input, .check input:checked, .chip, .chip span, .citem, .cmp .best, .co-acct, .compare-tray, .count__cell, .countdown-card, .cta-band, .deal, .dhero__deal, .dhero__timer, .drawer__close, .dtab, .empty-state .bigmark, .evact, .evbadge, .evcal, .evcal__bar i, .evcal__i[aria-current="true"], .evcount__b, .evpill, .evpill--live, .evpolaroid, .evrules details, .evtab, .evtape, .evx[data-ev="halloween"] .evhero .btn--go, .fact, .fact--stock.is-low, .fact--stock.is-out, .fav, .fback, .fback:hover, .fibo .fibo__t.card .card__body, .fibo__t--cta, .flash, .fmini, .footer__brand span, .gcheck, .gcheck__in input, .glass, .gticket, .gticket__code, .guest-upsell, .gw__cap, .gw__capadd:hover, .gw__cup, .gw__cup .gw__tag, .gw__hint, .gw__nav, .gw__nav:hover, .gw__phi, .gw__phi[aria-pressed="true"], .gw__size, .gw__size[aria-pressed="true"], .gw__tab, .header, .hero .btn:not(.btn--dark), .hero__controls .hero__dots, .hero__dot:hover, .hero__dot[aria-current="true"], .hero__frame, .hero__nav .iconbtn, .hero__nav .iconbtn:hover, .hero__tag, .hpath, .hs__add:hover, .hsearch__box, .hsearch__field, .ingredients b, .input, .input[aria-invalid="true"], .jbar__dot, .jbar__s--now .jbar__dot, .kpi, .live-dot, .logo__mark, .lucky__prize, .mgroup__count, .mgroup__head, .mjump button, .mjump button:hover, .mood[aria-pressed="true"], .nav a[aria-current], .nb__old, .new4u__intro, .newbox, .note, .oedit, .oedit-dlg textarea, .oedit__ring b, .opt input:checked + span, .opt span, .opt span:hover, .ordercard, .ordercard--live, .panel, .panel--card, .paylogo--card, .paylogo--cod, .payqr__code, .payqr__info, .payqr__ok > .ico, .pdp__photo .btn--go .pill[aria-pressed="true"], .picker__deck img, .picker__frame, .picker__photo, .picker__q, .picker__stage, .pill, .pill[aria-pressed="true"], .pill[aria-pressed="true"] .pill__n, .policy__table th, .post, .post__body .tag:hover, .progress, .progress i, .promo, .promo .btn, .pw__toggle:hover, .qtile, .qty, .rcard, .rcard:has(input:checked), .rcard:hover, .rcard__dot, .refund-note, .result__banner, .result__banner--fail, .review-block, .search, .search__hint button:hover, .select, .ship-note, .slot--live .slot__badge, .snav a, .snav a[aria-current], .snav__admin, .social a, .sold--sm .sold__bar i, .sold__bar, .sp__info, .sp__t, .spot, .sso__btn, .stamp, .stamp--gift, .stamps li, .stats-row, .status-card, .stay__code, .stay__ico, .stay__ticket, .step--current .step__dot, .step__dot, .sticker, .sticker--blue, .sticker--paper, .sticker--pink, .stock-low, .store, .story__art, .tab[aria-selected="true"], .tabbar__n, .tag, .tag--lime, .ticker__cta:hover, .ticket__flag, .tl--done .tl__dot, .tl--now .tl__dot, .tl__dot, .toast, .trial, .trial-ok, .usual, .usual i, .value, .vapplied, .verified, .vibe, .viewtoggle button, .voucher, .voucher--blue .voucher__stub, .voucher--lime .voucher__stub, .voucher--pink .voucher__stub, .voucher__body .btn, .voucher__body .btn[data-saved], .voucher__stub, .vsuggest button:hover, [data-page="home"] .band--ink .more .btn, [data-page="home"] .band--lime, [data-page="home"] .cat:hover, [data-page="home"] .cat:hover .cat__icon, a.sr:focus, kbd, select.input, .evhero) *) { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+:root[data-mode="dark"] :is(.btn--dark, .btn--go):not(:is(.hero__frame--still, #acct-btn.is-in, #acct-btn[aria-current], .a11y__row, .a11y__row input, .a11y__row input:checked, .addr, .alert--crit, .alert--warn, .anav a .pill__n, .anav a[aria-current], .auth__demo, .auth__product, .auth__why, .avatar, .badge--cancel, .badge--done, .badge--making, .badge--new, .badge--shipping, .bar--today i, .benefits .ico, .board__h i, .brow__add:hover, .brow__new, .btn, .btn--add, .btn--compare[aria-pressed="true"], .btn--ghost[aria-pressed="true"], .btn--lime, .card, .card-fields, .card-prev, .card__img.is-loaded, .card__out, .cart, .cat, .cat:hover, .cat:hover .cat__icon, .cdlg, .cdlg__ico, .check input, .check input:checked, .chip, .chip span, .citem, .cmp .best, .co-acct, .compare-tray, .count__cell, .countdown-card, .cta-band, .deal, .dhero__deal, .dhero__timer, .drawer__close, .dtab, .empty-state .bigmark, .evact, .evbadge, .evcal, .evcal__bar i, .evcal__i[aria-current="true"], .evcount__b, .evpill, .evpill--live, .evpolaroid, .evrules details, .evtab, .evtape, .evx[data-ev="halloween"] .evhero .btn--go, .fact, .fact--stock.is-low, .fact--stock.is-out, .fav, .fback, .fback:hover, .fibo .fibo__t.card .card__body, .fibo__t--cta, .flash, .fmini, .footer__brand span, .gcheck, .gcheck__in input, .glass, .gticket, .gticket__code, .guest-upsell, .gw__cap, .gw__capadd:hover, .gw__cup, .gw__cup .gw__tag, .gw__hint, .gw__nav, .gw__nav:hover, .gw__phi, .gw__phi[aria-pressed="true"], .gw__size, .gw__size[aria-pressed="true"], .gw__tab, .header, .hero .btn:not(.btn--dark), .hero__controls .hero__dots, .hero__dot:hover, .hero__dot[aria-current="true"], .hero__frame, .hero__nav .iconbtn, .hero__nav .iconbtn:hover, .hero__tag, .hpath, .hs__add:hover, .hsearch__box, .hsearch__field, .ingredients b, .input, .input[aria-invalid="true"], .jbar__dot, .jbar__s--now .jbar__dot, .kpi, .live-dot, .logo__mark, .lucky__prize, .mgroup__count, .mgroup__head, .mjump button, .mjump button:hover, .mood[aria-pressed="true"], .nav a[aria-current], .nb__old, .new4u__intro, .newbox, .note, .oedit, .oedit-dlg textarea, .oedit__ring b, .opt input:checked + span, .opt span, .opt span:hover, .ordercard, .ordercard--live, .panel, .panel--card, .paylogo--card, .paylogo--cod, .payqr__code, .payqr__info, .payqr__ok > .ico, .pdp__photo .btn--go .pill[aria-pressed="true"], .picker__deck img, .picker__frame, .picker__photo, .picker__q, .picker__stage, .pill, .pill[aria-pressed="true"], .pill[aria-pressed="true"] .pill__n, .policy__table th, .post, .post__body .tag:hover, .progress, .progress i, .promo, .promo .btn, .pw__toggle:hover, .qtile, .qty, .rcard, .rcard:has(input:checked), .rcard:hover, .rcard__dot, .refund-note, .result__banner, .result__banner--fail, .review-block, .search, .search__hint button:hover, .select, .ship-note, .slot--live .slot__badge, .snav a, .snav a[aria-current], .snav__admin, .social a, .sold--sm .sold__bar i, .sold__bar, .sp__info, .sp__t, .spot, .sso__btn, .stamp, .stamp--gift, .stamps li, .stats-row, .status-card, .stay__code, .stay__ico, .stay__ticket, .step--current .step__dot, .step__dot, .sticker, .sticker--blue, .sticker--paper, .sticker--pink, .stock-low, .store, .story__art, .tab[aria-selected="true"], .tabbar__n, .tag, .tag--lime, .ticker__cta:hover, .ticket__flag, .tl--done .tl__dot, .tl--now .tl__dot, .tl__dot, .toast, .trial, .trial-ok, .usual, .usual i, .value, .vapplied, .verified, .vibe, .viewtoggle button, .voucher, .voucher--blue .voucher__stub, .voucher--lime .voucher__stub, .voucher--pink .voucher__stub, .voucher__body .btn, .voucher__body .btn[data-saved], .voucher__stub, .vsuggest button:hover, [data-page="home"] .band--ink .more .btn, [data-page="home"] .band--lime, [data-page="home"] .cat:hover, [data-page="home"] .cat:hover .cat__icon, a.sr:focus, kbd, select.input, .evhero) *):hover { box-shadow: 4px 4px 0 0 #FAF5F0; }
+/* giới hạn tồn kho: khung cảnh báo nền hồng nhạt giữ chữ tối; dòng nhắc ở trang món nằm trên nền tối */
+:root[data-mode="dark"] .stock-warn { color: #221A17; }
+:root[data-mode="dark"] #pd-limit { color: #FFC27A; }

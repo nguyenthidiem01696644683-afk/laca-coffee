@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị · LaCa Coffee</title>
+<meta name="description" content="Quản trị LaCa Coffee.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/shipmap.css">
+<link rel="stylesheet" href="css/dark.css">
+</head>
+<body>
+<script src="js/icons.js"></script>
+<a class="sr" href="#main">Bỏ qua đến nội dung</a>
+<script src="js/header.js"></script>
+<main id="main" tabindex="-1" style="outline:none">
+<section class="page" data-page="admin" hidden>
+  <div class="admin">
+    <aside class="admin__side">
+      <a class="logo" href="admin.html"><span class="logo__mark"><svg class="ico"><use href="#i-mark"/></svg></span>Admin 2.0</a>
+      <nav class="anav" aria-label="Quản trị">
+        <a href="#admin" data-tab=""><svg class="ico"><use href="#i-grid"/></svg>Tổng quan</a>
+        <a href="#admin-products" data-tab="products"><svg class="ico"><use href="#i-coffee"/></svg>Sản phẩm</a>
+        <a href="#admin-orders" data-tab="orders"><svg class="ico"><use href="#i-package"/></svg>Đơn hàng<span class="pill__n" id="adm-new"></span></a>
+        <a href="#admin-vouchers" data-tab="vouchers"><svg class="ico"><use href="#i-ticket"/></svg>Voucher &amp; Promo</a>
+        <a href="#admin-events" data-tab="events"><svg class="ico"><use href="#i-gift"/></svg>Sự kiện</a>
+        <a href="#admin-customers" data-tab="customers"><svg class="ico"><use href="#i-user"/></svg>Khách hàng</a>
+        <a href="#admin-returns" data-tab="returns"><svg class="ico"><use href="#i-alert"/></svg>Trả hàng</a>
+        <a href="#admin-refunds" data-tab="refunds"><svg class="ico"><use href="#i-card"/></svg>Hoàn tiền</a>
+        <a href="#admin-recon" data-tab="recon"><svg class="ico"><use href="#i-scale"/></svg>Đối soát</a>
+        <a href="#admin-reviews" data-tab="reviews"><svg class="ico"><use href="#i-star"/></svg>Đánh giá</a>
+        <a href="index.html"><svg class="ico"><use href="#i-arrow-left"/></svg>Về cửa hàng</a>
+      </nav>
+      <div class="status-card"><b>Trạng thái hệ thống</b><span>Mọi thứ đang chạy ổn định</span></div>
+    </aside>
+    <div class="admin__main" id="admin-root"></div>
+  </div>
+  <dialog class="modal adm-dlg" id="adm-dlg" aria-labelledby="adm-dlg-h">
+    <form method="dialog" id="adm-form" novalidate>
+      <div class="modal__head"><h2 class="h-block" id="adm-dlg-h"></h2><button class="iconbtn" type="button" data-close aria-label="Đóng"><svg class="ico"><use href="#i-x"/></svg></button></div>
+      <div class="modal__body adm-fields" id="adm-fields"></div>
+      <div class="adm-dlg__foot"><span class="ferr" id="adm-err" role="alert"></span><button class="btn" type="button" data-close>Huỷ</button><button class="btn btn--dark" type="submit" id="adm-save">Lưu</button></div>
+    </form>
+  </dialog>
+</section>
+
+<section class="page" data-page="staff" hidden>
+  <div class="wrap empty-state" style="padding-block:var(--space-7)">
+    <span class="bigmark"><svg class="ico"><use href="#i-lock"/></svg></span>
+    <h1>Khu vực dành cho nhân viên</h1>
+    <p>Trang quản trị chỉ mở cho tài khoản có quyền quản lý. Khách hàng vui lòng quay lại cửa hàng.</p>
+    <div class="auth__actions" style="justify-content:center"><button class="btn btn--go" type="button" id="staff-login"><span>Đăng nhập nhân viên</span><svg class="ico"><use href="#i-arrow"/></svg></button><a class="btn" href="index.html">Về trang chủ</a></div>
+    <p class="subtle">Tài khoản demo quản lý: admin@laca.vn · mật khẩu laca2026</p>
+  </div>
+</section>
+</main>
+
+<script src="js/dialogs.js"></script>
+
+<script src="js/footer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/shipmap.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/router.js"></script>
+<script src="js/ux.js"></script>
+<script src="js/theme.js"></script>
+</body>
+</html>

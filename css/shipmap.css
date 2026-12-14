@@ -1,0 +1,13 @@
+/* Bản đồ tài xế mô phỏng (js/shipmap.js) — trang khách, admin, app tài xế */
+.shipmap { margin: 0; border: 2px solid #221A17; border-radius: 12px; overflow: hidden; background: #FEF8EE; color: #221A17; }
+.shipmap svg { display: block; width: 100%; height: auto; }
+.shipmap__car { transition: transform 2.8s linear; }
+.shipmap__done { transition: stroke-dasharray 2.8s linear; }
+.shipmap__pulse { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.shipmap__pulse.is-on { animation: shipmap-pulse 1.6s ease-out infinite; }
+@keyframes shipmap-pulse { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+.shipmap figcaption { display: grid; gap: 2px; padding: 10px 14px 12px; border-top: 2px solid #221A17; font-size: 14px; }
+.shipmap__cap { font-size: 15px; }
+.shipmap__sub { color: #5A5454; }
+.shipmap figcaption small { margin-top: 4px; color: #6A625E; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .shipmap__car, .shipmap__done { transition: none; } .shipmap__pulse.is-on { animation: none; opacity: .4; } }

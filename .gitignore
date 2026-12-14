@@ -1,0 +1,23 @@
+# Bộ nhớ đệm khi deploy Firebase / Supabase CLI (tự sinh, không cần đưa lên)
+.firebase/
+supabase/.temp/
+firebase-debug.log
+*.log
+
+# Khoá bí mật: KHÔNG BAO GIỜ đưa lên GitHub (service role, SePay, MoMo, Brevo, RELAY_SECRET…)
+.env
+.env.*
+supabase/.env
+supabase/functions/.env
+*.pem
+*.key
+
+# Báo cáo, slide: chỉ giữ trên máy
+tai-lieu/
+
+# Rác hệ điều hành / editor
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

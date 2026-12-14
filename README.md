@@ -1,0 +1,260 @@
+# LaCa Coffee — website đồ án Thiết kế Web TMĐT
+
+Website bán cà phê viết bằng **HTML, CSS và JavaScript thuần** (không framework, không cần cài đặt hay build).
+
+## Cách chạy
+
+**Cách 1:** bấm đúp `index.html`, trang sẽ mở bằng trình duyệt.
+
+**Cách 2 (nên dùng khi sửa code):**
+
+1. Mở thư mục này bằng VS Code (*File → Open Folder…*).
+2. Mở tab *Extensions* (Ctrl + Shift + X), tìm và cài **Live Server** (tác giả Ritwick Dey).
+3. Bấm chuột phải vào `index.html` → **Open with Live Server**. Mỗi lần lưu file, trang tự tải lại.
+
+`index.html` là trang chủ. Mỗi trang khác là một file `.html` riêng (xem bảng bên dưới). Trang sự kiện riêng nằm ở `mua-le-hoi.html`.
+
+Code hiện đang viết gọn, nhiều lệnh trên một dòng. Muốn dễ đọc hơn thì mở file rồi bấm **Shift + Alt + F** (Format Document). Có thể cài thêm tiện ích **Prettier** để format đẹp hơn.
+
+Font chữ tải từ Google Fonts nên máy cần có mạng. Không có mạng thì trang vẫn chạy, chữ đổi sang font mặc định.
+
+## Cấu trúc thư mục
+
+Mỗi trang là một file HTML riêng, đi kèm CSS và JS riêng của trang đó:
+
+| Trang | HTML | CSS riêng | JS riêng |
+|---|---|---|---|
+| Trang chủ | `index.html` | `home.css` | `home.js` |
+| Menu | `menu.html` | `menu.css` | `menu.js`, `wheel.js` |
+| Chi tiết món | `product.html` | `product.css` | `product.js` |
+| Sự kiện & Ưu đãi | `deals.html` | `deals.css` | `deals.js`, `events.js`, `deal-tabs.js` |
+| Về chúng tôi | `about.html` | `about.css` | (không cần) |
+| Giỏ hàng | `cart.html` | `cart.css` | `cart.js` |
+| Thanh toán | `checkout.html` | `checkout.css` | `checkout.js`, `payment.js` |
+| Đơn hàng | `order.html` | `order.css` | `order.js` |
+| Tài khoản | `account.html` | `account.css` | `account.js` (+ `order.js`, `events.js`) |
+| Quản trị / Khu vực nhân viên | `admin.html` | `admin.css` | `admin.js` |
+| Chính sách | `policy.html` | `policy.css` | `policies.js` |
+| Không tìm thấy | `404.html` | (không cần) | (không cần) |
+| Mùa Lễ Hội (bản riêng) | `mua-le-hoi.html` | `mua-le-hoi.css` | `mua-le-hoi.js` |
+
+```
+css/
+  base.css            Dùng chung cho mọi trang: màu, chữ, nút, thẻ món, drawer, hộp thoại, giấy xé
+  layout.css          Header (thanh chữ chạy, logo, menu, giỏ, tài khoản, menu điện thoại, ô tìm kiếm) và footer
+  dark.css            Giao diện tối (nâu đen), dùng chung, luôn nạp cuối
+  <trang>.css         CSS riêng của từng trang (bảng trên)
+js/                   Nạp theo đúng thứ tự trong từng file .html, dùng chung biến với nhau
+  icons.js            Bộ icon SVG + bộ lọc chữ, nạp ngay sau <body>                        (mọi trang)
+  header.js           HTML của header, đặt đúng chỗ header trong trang                      (mọi trang)
+  footer.js           HTML của footer, đặt đúng chỗ footer trong trang                      (mọi trang)
+  dialogs.js          HTML các hộp thoại: chọn món nhanh, đăng nhập, so sánh, thanh dưới, toast (mọi trang)
+  core.js             Hàm tiện ích: $, $$, money(), esc()…                                  (mọi trang)
+  data.js             Dữ liệu: món, danh mục, mã giảm giá, chi nhánh, sự kiện               (mọi trang)
+  store.js            Trạng thái S + save(): nơi duy nhất đọc/ghi dữ liệu                    (mọi trang)
+  pricing.js          Tính tiền, áp mã                                                       (mọi trang)
+  ui.js               Thẻ món, drawer chọn nhanh, so sánh, đếm ngược, khung tóm tắt đơn     (mọi trang)
+  auth.js             Đăng nhập, đăng ký, hộp thoại tài khoản                                (mọi trang)
+  router.js           Vẽ trang đang mở, mở đúng file .html cho các liên kết #…, SEO         (mọi trang)
+  ux.js               Tìm kiếm, nút quay lại, breadcrumb, tab bar, xử lý lỗi, phím tắt      (mọi trang)
+  theme.js            Giao diện sáng/tối                                                     (mọi trang)
+  <trang>.js          JS riêng của từng trang (bảng trên)
+img/                  Ảnh món và hoạ tiết (.webp)
+```
+
+Các file JS là script thường, không phải module, nên dùng chung biến với nhau. **Thứ tự nạp trong từng file `.html` là quan trọng:** file dùng chung trước, JS riêng của trang ở giữa, rồi `router.js`, `ux.js`, `theme.js`. Khi thêm file mới, đặt sau những file nó cần dùng.
+
+Header và footer chỉ viết một lần: HTML ở `js/header.js`, `js/footer.js`, CSS ở `css/layout.css`. Sửa ở đó là đổi cho mọi trang. Mỗi trang chỉ có `<script src="js/header.js"></script>` (và `footer.js`) đặt đúng chỗ. Script chèn HTML vào ngay vị trí đó lúc trang đang tải, nên các script khác vẫn thấy header/footer như bình thường. Lý do không dùng file `.html` riêng: khi mở web bằng cách bấm đúp (`file://`), trình duyệt chặn việc một trang nạp file HTML khác.
+
+Các hộp thoại dùng chung cũng vậy: drawer chọn món nhanh, hộp đăng nhập, bảng so sánh, khay so sánh, thanh dưới trên điện thoại và thông báo nhỏ đều nằm trong `js/dialogs.js`. Thẻ `<script src="js/dialogs.js"></script>` đặt ngay sau `</main>`.
+
+Như vậy mỗi file `.html` chỉ còn phần `<head>` và nội dung riêng của trang đó (bên trong `<main>`).
+
+Icon thì chỉ cần sửa một chỗ: `js/icons.js`. Thêm một `<symbol id="i-ten" viewBox="0 0 24 24">…</symbol>` vào đó rồi dùng `<svg class="ico"><use href="#i-ten"/></svg>` trong HTML hoặc `ico('ten')` trong JS. Riêng `deals.html` có thêm 5 hình sự kiện (`ev-...`) nằm ngay trong trang, và `mua-le-hoi.html` có bộ icon riêng.
+
+## Chuyển trang
+
+Liên kết trong HTML trỏ thẳng tới file (`menu.html`, `product.html#ca-phe-muoi-neon`, `policy.html#chinh-sach-bao-mat`). Các liên kết do JS tạo vẫn dùng dạng `#địa-chỉ` (ví dụ `#cart`, `#tra-lai-dau`). `router.js` vẽ ngay tại chỗ nếu địa chỉ thuộc trang đang mở, còn nếu thuộc trang khác thì mở file `.html` tương ứng. Vì vậy địa chỉ cũ như `index.html#menu` vẫn dùng được (tự chuyển sang `menu.html`), và nút Back của trình duyệt vẫn hoạt động.
+
+## Dữ liệu và phạm vi demo
+
+- Giỏ hàng, đơn hàng, tài khoản, mã đã lưu và tích ly được lưu trong **localStorage** của trình duyệt. Mỗi máy và mỗi trình duyệt có dữ liệu riêng.
+- Muốn bắt đầu lại từ đầu: mở DevTools (F12) → *Application* → *Local Storage* → xoá khoá `laca-site-v2`.
+- Thanh toán QR và đăng nhập Google/Apple chỉ là **mô phỏng**, không chuyển tiền thật.
+
+## Chuyển sang backend Supabase (sau này)
+
+1. Thêm thư viện vào mọi file `.html`, trước `js/core.js`:
+   ```html
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   ```
+2. Chỉ sửa `js/store.js`: phần đọc dữ liệu lúc mở trang và hàm `save()` chuyển sang gọi Supabase. Các file giao diện giữ nguyên.
+3. **Bật Row Level Security (RLS)** cho mọi bảng. Khoá `anon key` nằm trong code trình duyệt là bình thường, nhưng thiếu RLS thì ai cũng đọc và sửa được dữ liệu của người khác.
+4. Đăng nhập thật dùng Supabase Auth. Thanh toán thật cần cổng thanh toán riêng (VNPay, MoMo…), Supabase không xử lý tiền.
+
+## Đưa website lên mạng bằng Firebase Hosting
+
+Website (HTML/CSS/JS) chạy trên Firebase Hosting. Dữ liệu sau này dùng Supabase (mục trên). Hai file cấu hình đã có sẵn trong thư mục:
+
+- `firebase.json`: lấy cả thư mục này làm website. Bỏ qua `README.md`, các file ẩn và thư mục ảnh gốc `img/ảnh nước uống` (ảnh gốc nặng, web chỉ dùng bản `.webp` đã nén). `404.html` tự được dùng khi gõ sai địa chỉ.
+- `.firebaserc`: mã dự án Firebase, hiện ghi `laca---coffee`.
+
+**Lần đầu (làm một lần):**
+
+1. Vào https://console.firebase.google.com → **Create a project** → đặt tên `LaCa - Coffee`.
+   - Ngay dưới ô tên, Firebase hiện **mã dự án** (Project ID), ví dụ `laca-coffee` hoặc `laca-coffee-1a2b3`.
+   - Nếu mã khác `laca-coffee`, mở file `.firebaserc` và sửa cho đúng.
+   - Google Analytics có thể tắt. Không cần nâng gói trả phí.
+2. Cài **Node.js** bản LTS từ https://nodejs.org (bấm Next tới hết).
+3. Trong VS Code mở **Terminal → New Terminal** rồi chạy lần lượt:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   ```
+   `firebase login` mở trình duyệt để bạn đăng nhập đúng tài khoản Google vừa tạo dự án.
+
+**Mỗi lần muốn cập nhật website:**
+
+```
+firebase deploy --only hosting
+```
+
+Xong, terminal in ra link dạng `https://laca---coffee.web.app`. Mở link là thấy website.
+
+Lỗi thường gặp:
+- `firebase : ... running scripts is disabled` (PowerShell chặn lệnh): chạy một lần `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, chọn `Y`, rồi chạy lại.
+- `Invalid project id` hoặc `Failed to get Firebase project`: mã trong `.firebaserc` chưa đúng với mã dự án trên Firebase.
+- Dữ liệu (giỏ hàng, tài khoản…) vẫn lưu trên trình duyệt từng người cho tới khi nối Supabase. Mỗi máy mở link sẽ thấy dữ liệu riêng của máy đó.
+
+## Dữ liệu trên Supabase (đợt 1: tài khoản, đơn hàng, menu)
+
+`js/cloud.js` nối web với Supabase. Mọi trang nạp thư viện `supabase-js` từ CDN rồi tới `js/cloud.js`.
+- **Có kết nối:** đăng nhập bằng email, đơn hàng, giá/tồn kho món, trang quản trị dùng dữ liệu thật.
+- **Không có mạng hoặc Supabase lỗi:** web tự chạy như cũ bằng dữ liệu trên trình duyệt.
+
+| Phần | Lưu ở đâu |
+|---|---|
+| Tài khoản đăng ký bằng **email** | Supabase Auth + bảng `profiles` (tên, SĐT, quyền) |
+| Tài khoản đăng ký bằng **số điện thoại** | Vẫn trên trình duyệt (đăng nhập bằng SMS cần dịch vụ trả phí) |
+| Đơn hàng | Bảng `orders`. Khách vãng lai cũng lưu được, nhưng chỉ chủ tài khoản và admin xem được |
+| Giá, giá gốc, tồn kho, ẩn/hiện món | Bảng `products`. Tên, mô tả, ảnh vẫn ở `js/data.js` |
+| Giỏ hàng, yêu thích, gu, điểm/tích ly, giao diện sáng/tối | Vẫn trên trình duyệt (đợt 2) |
+
+**Cài đặt một lần:**
+
+1. Supabase → **SQL Editor** → **New query** → dán toàn bộ `supabase/schema.sql` → **Run**.
+   - Lệnh này tạo bảng, quy tắc bảo mật (RLS) và 36 món ban đầu.
+   - Chạy lại nhiều lần vẫn an toàn, không mất dữ liệu.
+2. **Authentication → Sign In / Providers → Email**: tắt **Confirm email** để đăng ký xong dùng được ngay khi demo. Nếu để bật, khách phải bấm link trong email trước khi đăng nhập.
+3. Tạo tài khoản quản lý:
+   - **Authentication → Users → Add user → Create new user**: email `admin@laca.vn`, mật khẩu `laca2026`, tick **Auto Confirm User**.
+   - Sau đó vào SQL Editor chạy `supabase/admin.sql`. Kết quả phải ra 1 dòng `role = admin`.
+4. `firebase deploy --only hosting` để đưa bản mới lên.
+
+**Kiểm tra nhanh sau khi deploy:**
+- Đăng ký một tài khoản bằng email, đặt một đơn → **Table Editor → orders** có dòng mới.
+- Đăng nhập `admin@laca.vn` rồi mở `admin.html` → dòng chú thích bảng ghi "Đơn thật trên Supabase".
+- **Table Editor → products** đổi giá một món → tải lại trang Menu thấy giá mới.
+- Có lỗi thì mở F12 → Console, tìm dòng bắt đầu bằng `[cloud]` và gửi cho người hỗ trợ.
+
+**Bảo mật đã có trong `schema.sql`:**
+- Khách không tự đổi được quyền (`role`), tổng tiền hay chủ đơn hàng.
+- Khách chỉ xem và chỉ huỷ được đơn của mình, khi đơn còn ở trạng thái "đã xác nhận".
+- Chỉ admin xem được mọi đơn, sửa được giá/tồn kho và trạng thái đơn.
+- Khoá `anon` trong `js/cloud.js` được phép công khai. **Không bao giờ** dán khoá `service_role` vào code.
+
+**Giới hạn của đợt 1:**
+- Tổng tiền do trình duyệt tính (đủ cho demo). Bán thật cần tính lại trên máy chủ.
+- Khách vãng lai huỷ đơn thì chỉ đổi trên máy họ.
+- Admin chưa có nút đổi trạng thái đơn trên web, đổi trong Table Editor.
+
+
+## Thanh toán online và vòng đời đơn hàng (OLM)
+
+### File SQL (SQL Editor → Run, theo thứ tự; chạy lại nhiều lần vẫn an toàn)
+1. `supabase/sepay-payment.sql`: cột thanh toán, bảng `payment_transactions`, nhật ký IPN `payment_webhook_events`, hàm `sepay_apply_ipn`, tự huỷ đơn quá hạn (`pg_cron`).
+2. `supabase/olm-level2.sql`: lịch sử trạng thái đơn + kiểm soát chuyển trạng thái, điểm LACA/tem tính ở máy chủ, trả hàng/hoàn tiền, hàm `momo_apply_ipn`.
+3. `supabase/sepay-vietqr.sql`: mã thanh toán `DHxxxxxxxx`, hàm `sepay_bank_apply` cho webhook biến động số dư.
+4. `supabase/cod-va-the.sql`: COD với thanh toán `UNPAID` → tự `PAID` khi đơn "Đã giao"; lựa chọn Thẻ qua MoMo (`momo_card`).
+5. `supabase/olm-level3.sql`: kiểm tài khoản nhận VietQR, trạng thái "Hoàn tất" và "Giao không thành công", đổi món (làm lại món), thông báo cho khách, đối soát thanh toán.
+6. `supabase/ton-kho-an-toan.sql`: chống bán quá tồn kho khi nhiều khách đặt cùng lúc. Trigger khoá dòng sản phẩm (`FOR UPDATE`, theo thứ tự mã món để tránh deadlock) rồi kiểm số tồn mới nhất; thiếu hàng thì cả đơn bị huỷ và khách nhận thông báo "Vừa có khách đặt trước bạn: … chỉ còn N ly".
+7. `supabase/giu-cho-va-email.sql`: mỗi số điện thoại tối đa 2 đơn online chờ thanh toán (chống giam kho); hàng đợi email `email_outbox` + Edge Function `send-order-email` gửi email xác nhận / trạng thái đơn qua Brevo.
+8. `supabase/khoa-tao-don.sql` (chạy sau cùng): bỏ quyền tự tạo đơn từ trình duyệt. Mọi đơn của khách đều do Edge Function `create-sepay-payment` tạo (tự tính giá), nên khách không thể tự INSERT đơn với tổng tiền tự đặt; admin vẫn tạo đơn tại quầy.
+9. `supabase/bien-lai-hoan-tien.sql`: biên lai hoàn tiền. Admin xác nhận hoàn qua chuyển khoản / MoMo phải nhập mã giao dịch (database kiểm, đơn tiền mặt thì không cần); khách nhận email biên lai (mã HT-000123, số tiền, phương thức, mã giao dịch, thời gian) và xem / in / lưu PDF biên lai ở trang theo dõi đơn.
+10. `supabase/shipper.sql`: **app tài xế LaCa Driver** (`shipper.html`, mô phỏng kiểu Be / ShopeeFood). Admin cấp quyền **Shipper** cho một tài khoản (Khách hàng → Sửa → Quyền). Shipper mở `shipper.html` trên điện thoại, đăng nhập, bật **Sẵn sàng**: đơn giao tận nơi mới tự hiện kèm chuông (Realtime), ai bấm **Nhận đơn** trước người đó giao → **Đã lấy hàng** (đơn sang Đang giao) → **Đã giao** (COD tự Đã thanh toán) hoặc **Giao không thành công**. Admin nhận thông báo ở chuông, cột **Giao hàng** hiện tài xế và bước hiện tại, nút **Theo dõi** mở bản đồ mô phỏng (`js/shipmap.js`, không dùng GPS); khách thấy tài xế và bản đồ ở trang theo dõi đơn. File này thay bản "Link shipper" cũ (tự gỡ nếu đã chạy).
+11. `supabase/thong-bao-admin.sql`: **popup "Có thay đổi mới"** giữa màn hình trang admin cho việc cần xử lý: đơn mới (COD/tại quầy ngay khi đặt, đơn online khi đã nhận tiền), khách huỷ đơn, khách báo lỗi món, khoản cần hoàn tiền, shipper nhận / trả đơn / giao không thành công. Nhiều việc gom vào một danh sách, có chuông và tiêu đề tab nhấp nháy; popup chỉ tắt khi bấm **Đã xem** (lưu đã đọc trên máy chủ, tải lại trang vẫn còn việc chưa xem) và không cắt ngang khi admin đang mở hộp thoại khác.
+12. `supabase/hoan-ca-don.sql`: **báo lỗi đơn xử lý cả đơn + bắt buộc ảnh**. Khách không chọn từng món nữa (hoàn theo giá 1 món bỏ qua giảm giá của đơn, dễ hoàn trùng): chọn **Hoàn tiền cả đơn** (số tiền = số đã trả còn chưa hoàn, máy chủ tự tính, admin không sửa) hoặc **Làm lại cả đơn**, kèm 1–3 ảnh món lỗi. Ảnh lưu ở bucket riêng tư `return-photos` (Supabase Storage), chỉ admin xem qua nút **Xem ảnh**. Mỗi đơn chỉ xử lý một lần (bị từ chối thì gửi lại được).
+13. `supabase/tai-khoan-hoan-tien.sql` (chạy **sau** bước 12): **khách khai nơi nhận tiền hoàn**. SePay không cho biết tài khoản người chuyển, nên khi chọn "Hoàn tiền cả đơn" khách phải chọn nhận qua **tài khoản ngân hàng** (ngân hàng + số tài khoản + tên IN HOA không dấu), **ví MoMo** (số điện thoại) hoặc **tiền mặt tại cửa hàng** (chỉ đơn COD). Khoản hoàn tự tạo khi huỷ đơn đã trả tiền có nút **Cung cấp tài khoản nhận hoàn tiền** trên trang theo dõi đơn (đổi được khi khoản hoàn còn chờ). Tab **Hoàn tiền** của admin hiện cột **Hoàn về** và nút **Mã QR chuyển tiền** (VietQR điền sẵn số tiền, nội dung). Biên lai web và email có dòng **Hoàn về** (số tài khoản che còn 4 số cuối). Sau khi chạy SQL: `firebase deploy --only hosting` và `supabase functions deploy send-order-email`.
+
+### 5 phương thức thanh toán (theo OLM)
+| Phương thức | `orders.pay` | Cách xác nhận thanh toán |
+| --- | --- | --- |
+| Chuyển khoản ngân hàng (VietQR) | `sepay_qr` | Webhook biến động số dư SePay |
+| Payment Gateway (SePay) | `sepay_sandbox` | IPN `ORDER_PAID` |
+| Ví điện tử (MoMo) | `momo_sandbox` | IPN MoMo (`captureWallet`, quét bằng app MoMo Test) |
+| Thẻ ATM nội địa (qua MoMo) | `momo_card` | IPN MoMo (`payWithATM`) |
+| COD | `cod` | `UNPAID` khi đặt, tự `PAID` khi admin chuyển đơn sang "Đã giao" |
+
+Secret tuỳ chọn: `MOMO_REQUEST_TYPE` (mặc định `captureWallet`), `MOMO_CARD_REQUEST_TYPE` (mặc định `payWithATM`).
+
+### Edge Functions
+| Function | Việc | Verify JWT |
+| --- | --- | --- |
+| `create-sepay-payment` | Tạo đơn PENDING cho SePay **hoặc MoMo** (theo `body.pay`), tự tính giá, lưu giá từng món | Bật |
+| `get-sepay-payment-status` | Trang checkout hỏi trạng thái sau khi khách quay về (cả SePay và MoMo) | Bật |
+| `sepay-webhook` | Nhận IPN SePay, kiểm `X-Secret-Key` | **Tắt** |
+| `momo-ipn` | Nhận IPN MoMo, kiểm chữ ký HMAC-SHA256 (và kết quả mô phỏng khi `MOMO_MODE=mock`) | **Tắt** |
+| `sepay-bank-webhook` | Nhận webhook biến động số dư SePay (VietQR), kiểm `Authorization: Apikey` và tài khoản nhận = `SEPAY_QR_ACCOUNT` | **Tắt** |
+
+### Secrets
+- `SITE_URL` = `https://laca---coffee.web.app/checkout.html`
+- SePay: `SEPAY_MERCHANT_ID`, `SEPAY_SECRET_KEY`, `SEPAY_IPN_SECRET`
+- VietQR: `SEPAY_QR_BANK` (mã ngân hàng theo VietQR, VD `MB`), `SEPAY_QR_ACCOUNT` (số tài khoản nhận), `SEPAY_QR_NAME` (tên chủ tài khoản), `SEPAY_WEBHOOK_API_KEY` (API Key đặt khi tạo webhook trên SePay)
+- MoMo: `MOMO_MODE` = `relay` (khuyên dùng) hoặc `mock`, vì máy chủ test MoMo trả 403 cho IP Supabase:
+  - `relay`: Supabase tạo đơn + ký request; web gửi request đã ký qua `tools/momo-relay.js` chạy trên máy (mạng VN) tới MoMo → trang MoMo thật, quét bằng app MoMo Test; IPN vẫn về `momo-ipn`. Chạy `node tools/momo-relay.js` và mở trình duyệt trên cùng máy.
+  - `mock`: không gọi MoMo, kết quả mô phỏng qua `momo-ipn`.
+- MoMo Sandbox: `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY` (lấy ở tài khoản test của MoMo Business).
+  Tuỳ chọn: `MOMO_REQUEST_TYPE` = `payWithMethod` (mặc định: QR app MoMo UAT + thẻ ATM test) hoặc `captureWallet` (chỉ QR ví).
+
+Không đưa `SUPABASE_SERVICE_ROLE_KEY` hay bất kỳ secret nào ở trên vào frontend, Git hoặc file ZIP công khai.
+
+### Luồng thanh toán
+1. Checkout gọi `create-sepay-payment` với `pay = sepay_sandbox | momo_sandbox`.
+2. Backend tính giá, voucher, phí giao; tạo đơn `PENDING` + `payment_transactions`; giữ tồn kho.
+3. SePay: frontend POST form đã ký sang SePay. MoMo: frontend chuyển sang `payUrl` của MoMo.
+4. Cổng thanh toán gọi IPN (`sepay-webhook` / `momo-ipn`) → hàm SQL đối chiếu số tiền, chống xử lý trùng, đổi đơn sang `PAID`.
+5. Khách quay về `checkout.html`, frontend gọi `get-sepay-payment-status`; chỉ khi `PAID` mới xoá giỏ hàng.
+6. Quá 10 phút chưa trả: đơn chuyển `EXPIRED`, huỷ, trả tồn kho. Tiền về sau khi huỷ: hệ thống tự tạo khoản hoàn tiền.
+
+### Luồng VietQR + webhook biến động số dư
+1. Checkout gọi `create-sepay-payment` với `pay = sepay_qr` → đơn `PENDING` (giữ 15 phút) với mã `DHxxxxxxxx`.
+2. Trang hiện ảnh VietQR (img.vietqr.io) có sẵn số tiền + nội dung; khách quét bằng app ngân hàng bất kỳ.
+3. Tiền vào tài khoản → SePay gửi webhook tới `sepay-bank-webhook` (header `Authorization: Apikey ...`).
+4. `sepay_bank_apply`: chỉ nhận `transferType = in`, `accountNumber` (hoặc `subAccount`) phải đúng `SEPAY_QR_ACCOUNT` (sai thì ghi `wrong_account`, đơn không đổi), tách mã `DH\d{8}` bằng regex, kiểm `transferAmount >= total`, chống trùng theo `id` → `PAID`.
+5. Trang QR hỏi trạng thái mỗi 2 giây; `PAID` thì tự chuyển sang hoá đơn.
+6. Test không cần tiền thật: SePay Test mode → giả lập giao dịch tiền vào với đúng số tiền và nội dung mã đơn.
+
+### Vòng đời đơn hàng (olm-level2.sql)
+- **Chuyển trạng thái hợp lệ:** `confirmed → making | shipping | done | cancel`, `making → shipping | done | cancel`, `shipping → done | cancel`; `done`, `cancel` là trạng thái cuối. Đơn online chưa `PAID` không chuyển sang pha/giao được.
+- **Lịch sử:** mọi thay đổi `status` / `payment_status` ghi vào `order_status_history` (ai làm: khách, khách lẻ, admin, hệ thống). Admin xem bằng nút "Lịch sử" ở mục Đơn hàng.
+- **Điểm LACA và tem:** máy chủ cộng khi đơn online `PAID` hoặc đơn COD `done`; trừ lại khi huỷ hoặc hoàn tiền; mã LY10 kiểm đủ 9 tem. Sổ điểm ở `loyalty_ledger`; khách không sửa được `profiles.points/stamps`.
+- **Trả hàng / hoàn tiền:** khách báo món lỗi trong 24 giờ sau khi nhận (trang Theo dõi đơn) → admin duyệt ở mục "Trả hàng" (nhập số tiền) → khoản hoàn ở mục "Hoàn tiền" → bấm "Đã hoàn tiền". Sandbox không chuyển tiền thật; admin xác nhận thủ công.
+
+### Vòng đời đơn hàng mức 3 (olm-level3.sql)
+- **Máy trạng thái đầy đủ:** `confirmed → making → shipping → done → completed`; `shipping → delivery_failed → shipping` (giao lại) hoặc `→ cancel`. `completed` và `cancel` là trạng thái cuối.
+- **Đã giao ≠ Hoàn tất (DELIVERED ≠ COMPLETED):** đơn `done` chờ khách bấm **"Đã nhận món"** ở trang Theo dõi đơn (RPC `confirm_received`, khách lẻ xác minh bằng số điện thoại), hoặc tự `completed` sau 24 giờ (`auto_complete_orders`, `pg_cron` mỗi giờ, job `laca-auto-complete`). Đơn đang có yêu cầu báo lỗi chưa xử lý thì chưa hoàn tất được. Admin bấm "Hoàn tất" ở mục Đơn hàng.
+- **Giao không thành công:** admin bấm "Giao thất bại" (bắt buộc ghi lý do) → khách thấy lý do; sau đó "Giao lại" hoặc "Huỷ đơn". Huỷ đơn COD: giao dịch tiền mặt `VOIDED`, trả tồn kho; đơn đã trả online thì tự tạo khoản hoàn tiền.
+- **Đổi món (Exchange):** khi báo lỗi, khách chọn "Làm lại món" hoặc "Hoàn tiền". Admin bấm **"Làm lại món"** ở mục Trả hàng → tạo đơn mới `<mã đơn>-R<số yêu cầu>` giá 0đ (`pay = exchange`, `exchange_of` = đơn gốc) gồm đúng các món lỗi, giữ size/đường/đá/topping và địa chỉ, trừ tồn kho, không cộng điểm/tem; yêu cầu chuyển `EXCHANGED`, không có khoản hoàn tiền.
+- **Thông báo cho khách:** bảng `notifications`, tự tạo khi đơn đổi trạng thái, thanh toán thành công/hết hạn, yêu cầu được duyệt/từ chối/làm lại, hoàn tiền xong (không báo những việc khách tự làm). Chuông trên header (tài khoản thành viên) cập nhật theo thời gian thực; bấm vào để mở đơn.
+- **Đối soát (Automated reconciliation):** mục **Đối soát** trong trang admin gọi `admin_reconciliation(30)`: bảng tổng hợp theo cổng (tổng tiền đơn, tiền thực nhận, đã hoàn, thực thu) và danh sách chênh lệch: chuyển thiếu/dư, thanh toán 2 lần, tiền về sau khi huỷ, sai tài khoản nhận, không có mã đơn / không khớp đơn, đơn PAID thiếu giao dịch, kẹt PENDING quá hạn, hoàn tiền quá 24 giờ hoặc lỗi, COD đã giao chưa ghi thu tiền. Xử lý xong bấm "Đã xử lý" (lưu ở `reconciliation_resolved`).
+
+### Trải nghiệm mua hàng (đối chiếu Baymard)
+- **Giỏ hàng theo tài khoản:** giỏ lưu trong `profiles.data.cart` kèm thời điểm sửa `cartAt`; bản sửa sau cùng thắng. Đăng nhập lần đầu trên một máy thì gộp giỏ khách lẻ với giỏ tài khoản (cùng dòng lấy số lượng lớn hơn). Quay lại tab thì tự lấy giỏ mới nhất. Đăng xuất thì xoá giỏ khỏi máy (giỏ vẫn còn trên tài khoản).
+- **Chống giam kho:** trigger `order_pending_limit` (khoá theo số điện thoại bằng `pg_advisory_xact_lock`) chặn đơn online thứ 3 đang chờ thanh toán của cùng một số; web báo rõ mã đơn và giờ hết hạn. COD không bị giới hạn.
+- **Tạo niềm tin ở bước thanh toán:** khối `trustHTML()` trong `js/checkout.js`: các cổng thanh toán, cam kết không lưu thẻ, chính sách đổi trả 24 giờ (khớp với trang Chính sách đã sửa).
+- **Email đơn hàng:** xác nhận đơn (COD ngay khi đặt, online khi có tiền), đang giao / sẵn sàng, giao không thành công, đã giao, bị huỷ, đã hoàn tiền. Cài đặt:
+  1. Tạo tài khoản Brevo (miễn phí 300 email/ngày) → **Senders** → thêm và xác minh email người gửi → **SMTP & API → API Keys** → tạo key.
+  2. Supabase → Edge Functions → Secrets: `BREVO_API_KEY`, `EMAIL_FROM` (email đã xác minh).
+  3. `npx supabase functions deploy send-order-email --no-verify-jwt --project-ref olokivnwaldbubjzvzau`
+  4. Chạy `supabase/giu-cho-va-email.sql` (tự bật `pg_net`, tạo mã bí mật trong bảng `app_config`). Nhật ký gửi xem ở bảng `email_outbox`.
+

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu · LaCa Coffee</title>
+<meta name="description" content="Menu LaCa Coffee: cà phê, matcha, trà trái cây, bánh ngọt và combo. Tìm món, lọc theo giá, chọn size, đường, đá theo gu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/dark.css">
+</head>
+<body>
+<script src="js/icons.js"></script>
+<a class="sr" href="#main">Bỏ qua đến nội dung</a>
+<script src="js/header.js"></script>
+<main id="main" tabindex="-1" style="outline:none">
+<section class="page" data-page="menu">
+
+  <section class="pagehead">
+    <div class="wrap">
+      <div class="pagehead__title">
+        <span class="hero__tag">Thích uống gì có ngay</span>
+        <h1><span class="drip">Thực đơn</span><span class="neon">Chọn là mê.</span>
+          <svg class="scribble" viewBox="0 0 240 36" aria-hidden="true"><path d="M6 30 C70 18 150 10 232 8 L150 25 C185 22 210 21 226 22"/></svg>
+        </h1>
+        <p class="pagehead__lead">Cà phê phin, matcha, trà trái cây và bánh ngọt pha mới mỗi ngày. Chọn size, đường, đá theo gu của bạn.</p>
+      </div>
+      <div>
+        <label class="search" for="q">
+          <svg class="ico"><use href="#i-search"/></svg>
+          <span class="sr">Tìm món</span>
+          <input id="q" type="search" placeholder="Tìm bạc xỉu, matcha, flan…" autocomplete="off">
+          <button class="search__clear" id="q-clear" type="button" aria-label="Xoá tìm kiếm" hidden><svg class="ico"><use href="#i-x"/></svg></button>
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="search__hint"><span>Hay gọi:</span><button type="button" data-q="muối">Cà phê muối</button><button type="button" data-q="matcha">Matcha</button><button type="button" data-q="dừa">Sữa dừa</button><button type="button" data-q="combo">Combo</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="gw" id="gw" aria-label="Xoay quầy chọn món">
+   <div class="gw__pin" id="gw-pin">
+    <div class="wrap gw__top"><nav class="gw__tabs" id="gw-tabs" aria-label="Nhóm món"></nav><button class="gw__phi" id="gw-phi" type="button" aria-pressed="false" title="Hiện tỷ lệ vàng" aria-label="Hiện tỷ lệ vàng">φ</button></div>
+    <div class="gw__main">
+      <div class="gw__info" id="gw-info" aria-live="polite"></div>
+      <div class="gw__stage" id="gw-stage" tabindex="0" aria-roledescription="vòng xoay" aria-label="Vòng xoay món, dùng phím mũi tên để đổi món">
+        <div class="gw__bigname" id="gw-big" aria-hidden="true"></div>
+        <div class="gw__sun" id="gw-sun"></div>
+        <div id="gw-cups"></div>
+        <button class="gw__nav gw__nav--prev" id="gw-prev" type="button" aria-label="Món trước"><svg class="ico"><use href="#i-chev-left"/></svg></button>
+        <button class="gw__nav gw__nav--next" id="gw-next" type="button" aria-label="Món sau"><svg class="ico"><use href="#i-chev-right"/></svg></button>
+        <div class="gw__hint" id="gw-hint">↑ vuốt lên để xoay quầy ↑</div>
+        <div class="gw__cap" id="gw-cap" aria-live="polite"></div>
+      </div>
+      <div class="gw__line"><span>38,2% chữ · 61,8% sân khấu</span></div>
+    </div>
+    <div class="gw__ruler" id="gw-ruler"></div>
+   </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="wrap">
+      <div class="pills" id="pills" role="group" aria-label="Danh mục"></div>
+      <button class="btn filter-btn" id="filter-open" type="button" aria-controls="filters" aria-expanded="false"><svg class="ico"><use href="#i-sliders"/></svg>Lọc<span class="pill__n" id="filter-n" hidden></span></button>
+      <div class="viewtoggle" role="group" aria-label="Kiểu hiển thị"><button type="button" data-view="grid" aria-pressed="true"><svg class="ico"><use href="#i-grid"/></svg><span>Lưới ảnh</span></button><button type="button" data-view="board" aria-pressed="false"><svg class="ico"><use href="#i-menu"/></svg><span>Bảng menu</span></button></div>
+      <div class="sort"><label for="sort">Sắp xếp</label>
+        <select class="select" id="sort"><option value="best">Bán chạy nhất</option><option value="rating">Đánh giá cao</option><option value="price-asc">Giá thấp → cao</option><option value="price-desc">Giá cao → thấp</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap layout" data-phi="Bộ lọc : Kết quả = 1 : φ³">
+    <aside class="filters" id="filters" aria-label="Bộ lọc">
+      <div class="filters__head"><b>Bộ lọc</b><button class="iconbtn" id="filter-close" type="button" aria-label="Đóng bộ lọc"><svg class="ico"><use href="#i-x"/></svg></button></div>
+      <fieldset class="fgroup mobile-sort"><legend>Sắp xếp</legend>
+        <select class="select" id="sort-m" aria-label="Sắp xếp"><option value="best">Bán chạy nhất</option><option value="rating">Đánh giá cao</option><option value="price-asc">Giá thấp → cao</option><option value="price-desc">Giá cao → thấp</option></select>
+      </fieldset>
+      <fieldset class="fgroup"><legend>Khoảng giá</legend>
+        <label class="check"><input type="checkbox" name="price" value="lt35">Dưới 35.000đ<small data-n="price:lt35"></small></label>
+        <label class="check"><input type="checkbox" name="price" value="35-50">35.000đ – 50.000đ<small data-n="price:35-50"></small></label>
+        <label class="check"><input type="checkbox" name="price" value="gt50">Trên 50.000đ<small data-n="price:gt50"></small></label>
+      </fieldset>
+      <div class="fdivider"></div>
+      <fieldset class="fgroup"><legend>Nổi bật</legend>
+        <label class="check"><input type="checkbox" name="flag" value="sale">Đang giảm giá<small data-n="flag:sale"></small></label>
+        <label class="check"><input type="checkbox" name="flag" value="new">Món mới<small data-n="flag:new"></small></label>
+        <label class="check"><input type="checkbox" name="flag" value="best">Bán chạy<small data-n="flag:best"></small></label>
+        <label class="check"><input type="checkbox" name="flag" value="instock">Còn hàng<small data-n="flag:instock"></small></label>
+      </fieldset>
+      <button class="btn btn--dark filters__apply" id="filter-apply" type="button">Xem <span id="apply-n">0</span> món</button>
+    </aside>
+
+    <section aria-labelledby="results-h">
+      <div class="results__bar" id="results-bar">
+        <h2 class="results__count" id="results-h"></h2>
+      </div>
+      <div id="spot"></div>
+      <div class="grid3" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <svg class="ico big" aria-hidden="true"><use href="#i-coffee"/></svg>
+        <h2>Chưa có món này</h2>
+        <p>Thử từ khoá khác, hoặc bỏ bớt bộ lọc để xem thêm món nhé.</p>
+        <button class="btn btn--dark" type="button" data-reset>Xoá bộ lọc</button>
+      </div>
+    </section>
+  </div>
+
+</section>
+</main>
+
+<script src="js/dialogs.js"></script>
+
+<script src="js/footer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/router.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/ux.js"></script>
+<script src="js/theme.js"></script>
+</body>
+</html>

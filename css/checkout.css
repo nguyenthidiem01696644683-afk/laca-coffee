@@ -1,0 +1,123 @@
+/* Trang Thanh toán (checkout.html): các bước, mã QR, hộp thoại giữ chân */
+@layer reset {
+  .step button { color: inherit; }
+}
+.field .req { color: var(--pink-text, #C8106A); }
+.span2 { grid-column: 1 / -1; }
+/* Radio cards (address, shipping, payment) */
+.rcards { display: grid; gap: var(--space-3); }
+.rcard { position: relative; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-4); border: var(--border-base) solid var(--ink); border-radius: var(--radius-md); background: var(--surface-panel); cursor: pointer; transition: background .12s; }
+.rcard:hover { background: var(--surface-card); }
+.rcard input { position: absolute; opacity: 0; pointer-events: none; }
+.rcard__dot { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: var(--border-base) solid var(--ink); border-radius: 50%; background: var(--surface-panel); }
+.rcard:has(input:checked) { background: var(--lime-neon); }
+.rcard:has(input:checked) .rcard__dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+.rcard:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.rcard__main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rcard__title { font-weight: 700; font-size: 16px; line-height: 1.3; }
+.rcard__desc { font-size: 13px; color: var(--ink-muted); }
+.rcard:has(input:checked) .rcard__desc { color: var(--ink); }
+.rcard__end { font: 400 16px/1 var(--font-display); white-space: nowrap; }
+.paylogo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--ink); border-radius: 10px; font: 800 10px/1 var(--font-body); letter-spacing: .02em; color: #fff; }
+.paylogo--momo { background: #A50064; }
+.paylogo--sepay { background: #1E63E9; }
+.paylogo--zalo { background: #0068FF; }
+.paylogo--qr { background: var(--ink); }
+.paylogo--cod { background: var(--orange); color: var(--ink); }
+.paylogo--card { background: var(--blue); color: var(--ink); }
+.card-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-3); padding: var(--space-4); border: var(--border-hairline) dashed var(--ink); border-radius: var(--radius-md); background: var(--surface-card); }
+.card-fields .field:first-child { grid-column: 1 / -1; }
+/* ---------- Checkout ---------- */
+.checkout { display: grid; grid-template-columns: minmax(0, var(--phi)) minmax(0, 1fr); gap: var(--space-6); padding-block: var(--space-4) var(--space-7); align-items: start; }
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-4); font-size: 15px; list-style: none; margin: 0; padding-left: 0; }
+.step { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-muted); }
+.step button { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0; border: 0; background: none; font: inherit;  cursor: pointer; }
+.step button:disabled { cursor: default; }
+.step__dot { display: grid; place-items: center; width: 30px; height: 30px; border: var(--border-base) solid var(--ink); border-radius: 50%; background: var(--surface-panel); color: var(--ink); font: 700 13px/1 var(--font-body); }
+.step__dot .ico { width: 14px; height: 14px; stroke-width: 3; }
+.step--done .step__dot { background: var(--ink); color: var(--lime); }
+.step--done button:hover { color: var(--ink); text-decoration: underline; }
+.step--current { color: var(--ink); font-weight: 700; }
+.step--current .step__dot { background: var(--lime-neon); }
+.steps__sep { width: 34px; border-top: 2px dotted var(--ink); }
+.steps__mobile { display: none; }
+.cstep { display: grid; gap: var(--space-4); }
+.cstep[hidden] { display: none; }
+.cstep__nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-2); }
+.review-block { display: grid; gap: 4px; padding: var(--space-4) var(--space-4); border: var(--border-base) solid var(--ink); border-radius: var(--radius-md); background: var(--surface-panel); font-size: 14px; }
+.review-block header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.review-block header b { font-size: 16px; }
+@media (max-width: 1200px) {
+  .checkout { gap: var(--space-5); }
+}
+@media (max-width: 900px) {
+  .checkout { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .card-fields { grid-template-columns: 1fr; }
+  .steps { display: none; }
+  .steps__mobile { display: grid; gap: var(--space-2); padding-block: var(--space-4); }
+  .steps__mobile b { font: 400 18px/1 var(--font-display); }
+}
+@media (max-width: 900px) {
+  .cstep__nav .btn--go.desk { display: none; }
+}
+.co-acct { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3); border: var(--border-base) solid var(--ink); border-radius: var(--radius-md); background: var(--lime-slab); }
+.co-acct .avatar { width: 40px; height: 40px; font-size: 16px; }
+.co-acct .linkbtn { margin-left: auto; }
+.rcards--2 { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) {
+  .rcards--2 { grid-template-columns: 1fr; }
+}
+/* Checkout on one page (≥1024px): all four sections visible, one "Đặt hàng" button */
+.co-one .steps, .co-one .steps__mobile, .co-one [data-next], .co-one [data-back], .co-one .review-block { display: none !important; }
+.co-one .cstep + .cstep { padding-top: var(--space-5); border-top: var(--border-base) dashed var(--ink); }
+.co-one #co-form { display: grid; gap: var(--space-5); padding-top: var(--space-4); }
+.co-one [data-cstep="1"] .cstep__nav { display: none; }
+.co-one [data-cstep="4"] .cstep__nav { justify-content: flex-end; }
+.rcard__end .badge { white-space: nowrap; }
+.co-one [data-cstep="3"] > .rcards, .co-one [data-cstep="2"] > .rcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lasttime { margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: var(--lime); font: 600 10.5px/1.4 var(--font-body); vertical-align: 2px; }
+[data-page="checkout"] .crumbs__back { display: none; }
+.draft-note { margin: 0 0 13px; padding: 0; max-height: 0; overflow: hidden; font-size: 13px; color: #3D6B00; transition: max-height .3s, padding .3s; }
+.draft-note.on { max-height: 60px; padding: 8px 12px; border-radius: 8px; background: rgba(61, 107, 0, .08); }
+/* ===== Scan-to-pay dialog (VietQR / MoMo / ZaloPay) ===== */
+.payqr { width: min(420px, calc(100vw - 32px)); text-align: left; }
+.payqr__head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.payqr__head .cdlg__t, .payqr__head .cdlg__b { margin: 0; text-align: left; }
+.payqr__code { position: relative; width: min(220px, 62vw); margin: 0 auto; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 4px 4px 0 0 var(--lime); }
+.payqr__svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+.payqr__mid { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 40px; height: 40px; box-shadow: 0 0 0 4px #fff; }
+.payqr__code.is-expired .payqr__svg, .payqr__code.is-expired .payqr__mid, .payqr__code.is-expired img { filter: blur(5px); opacity: .35; }
+.payqr__exp { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; }
+.payqr__timer { margin: var(--space-3) 0; text-align: center; font-size: 14px; color: var(--ink-muted); }
+.payqr__timer b { color: var(--orange-text); font-variant-numeric: tabular-nums; }
+.payqr__info { display: grid; gap: 6px; margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); border: 1.5px dashed var(--ink); border-radius: 12px; background: var(--surface-card); }
+.payqr__info div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.payqr__info dt { font-size: 13px; color: var(--ink-muted); }
+.payqr__info dd { margin: 0; font-weight: 700; }
+.payqr__amt { font: 400 var(--f21)/1 var(--font-display); color: var(--orange-text); }
+.payqr__steps { margin: 0 0 var(--space-4); padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+.payqr__cta { display: grid; gap: var(--space-2); }
+.payqr__demo { margin: var(--space-3) 0 0; text-align: center; font-size: 12px; color: var(--ink-subtle); }
+.payqr__ok { display: grid; justify-items: center; gap: 8px; padding: var(--space-5) 0; text-align: center; }
+.payqr__ok > .ico { width: 56px; height: 56px; padding: 12px; border: 2px solid var(--ink); border-radius: 50%; background: var(--lime); }
+/* ===== "Đừng bỏ lỡ mã ưu đãi" when leaving checkout ===== */
+.stay__ico { background: var(--lime); }
+.stay__ticket { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin: 0 0 var(--space-4); padding: 12px 14px; border: 1.5px dashed var(--ink); border-radius: 12px; background: var(--surface-card); text-align: left; }
+.stay__code { padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--lime); font: 400 15px/1 var(--font-display); }
+.stay__ticket b { display: block; color: var(--orange-text); }
+.stay__ticket small { color: var(--ink-muted); font-size: 12px; }
+.stay__total { display: grid; justify-items: end; font-weight: 800; }
+.stay__total s { font-weight: 500; font-size: 12px; color: var(--ink-subtle); }
+
+/* khối tạo niềm tin ở bước thanh toán (js/checkout.js · trustHTML) */
+.paytrust { display: grid; gap: 10px; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: var(--radius-sm, 12px); background: var(--surface-card); font-size: 14px; }
+.paytrust__gates { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.paytrust__label { margin-right: 4px; font-size: 13px; font-weight: 700; }
+.paylogo--wide { width: auto; height: 28px; padding: 0 9px; border-radius: 8px; font-size: 11px; }
+.paytrust p { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+.paytrust p .ico { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.paytrust a, .paytrust__mini a { font-weight: 700; color: inherit; }
+.paytrust__mini { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 13px; }
+.paytrust__mini .ico { width: 16px; height: 16px; flex: none; margin-top: 2px; }
