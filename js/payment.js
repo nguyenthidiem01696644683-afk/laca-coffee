@@ -201,15 +201,28 @@ async function relayMomo(data) {
   try {
     res = await fetch(MOMO_RELAY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data.momo_request) });
   } catch {
+    cancelPendingOnServer(pendingPay(), 'relay');
     setPendingPay(null);
     throw new Error('Chưa kết nối được bộ chuyển tiếp MoMo trên máy này. Mở terminal ở thư mục dự án, chạy "node tools/momo-relay.js" (nếu Chrome hỏi quyền truy cập mạng cục bộ thì chọn Cho phép), rồi bấm Đặt hàng lại.');
   }
   const momo = await res.json().catch(() => null);
   if (!momo || Number(momo.resultCode) !== 0 || !momo.payUrl) {
+    cancelPendingOnServer(pendingPay(), 'relay'); // đơn đã tạo ở máy chủ: huỷ ngay để trả hàng, không chiếm suất "2 đơn chờ"
     setPendingPay(null);
     throw new Error(`MoMo chưa tạo được giao dịch${momo?.message ? `: ${momo.message}` : ''}. Vui lòng thử lại.`);
   }
   return momo.payUrl; // trang thanh toán MoMo test: quét QR bằng app MoMo Test
+}
+
+// Khách huỷ / cổng báo lỗi: huỷ ngay đơn đang chờ ở máy chủ (supabase/huy-don-cho-thanh-toan.sql).
+// Trả về trạng thái máy chủ; đơn đã PAID thì máy chủ không đổi gì và báo PAID.
+async function cancelPendingOnServer(pending, why) {
+  if (!pending?.order_id || !cloud?.sb) return null;
+  try {
+    const { data, error } = await cloud.sb.rpc('customer_cancel_pending', { p_order_id: pending.order_id, p_phone: pending.phone || '', p_why: why });
+    if (error) throw error;
+    return data;
+  } catch (e) { console.warn('[payment] cancel pending', e); return null; }
 }
 
 async function queryPaymentStatus(pending) {
@@ -304,6 +317,9 @@ async function handlePaymentReturn() {
   const payment = params.get('payment');
   const orderId = params.get('order_id');
   if (!payment || !orderId) return;
+  // SePay: cancel_url / error_url; MoMo: redirectUrl kèm resultCode (0 = thành công, khác 0 = huỷ / lỗi)
+  const momoCode = params.get('resultCode');
+  const gaveUp = payment === 'cancel' || payment === 'error' || (payment === 'momo' && momoCode !== null && momoCode !== '0');
   const pending = pendingPay();
   history.replaceState(null, '', location.pathname + location.hash); // bỏ ?payment=…&orderId=…&signature=… khỏi thanh địa chỉ
   if (!pending || pending.order_id !== orderId) {
@@ -313,12 +329,23 @@ async function handlePaymentReturn() {
 
   const statusBox = document.createElement('dialog');
   statusBox.className = 'cdlg';
-  statusBox.innerHTML = `<div class="payqr__ok"><h2 class="cdlg__t">Đang xác nhận thanh toán</h2><p class="cdlg__b">LaCa đang kiểm tra trạng thái giao dịch từ máy chủ. Vui lòng không tải lại trang.</p></div>`;
+  statusBox.innerHTML = gaveUp ? `<div class="payqr__ok"><h2 class="cdlg__t">Đang huỷ đơn chờ thanh toán</h2><p class="cdlg__b">Giao dịch chưa hoàn tất, LaCa đang huỷ đơn và trả lại hàng vào kho.</p></div>`
+    : `<div class="payqr__ok"><h2 class="cdlg__t">Đang xác nhận thanh toán</h2><p class="cdlg__b">LaCa đang kiểm tra trạng thái giao dịch từ máy chủ. Vui lòng không tải lại trang.</p></div>`;
   document.body.append(statusBox);
   statusBox.showModal();
   const closeBox = () => { statusBox.close(); statusBox.remove(); };
 
   try {
+    if (gaveUp) {
+      // không chờ 70 giây: huỷ đơn chờ ngay; nếu thật ra đã trả tiền thì máy chủ báo PAID → ghi nhận như bình thường
+      const r = await cancelPendingOnServer(pending, payment === 'error' ? 'error' : 'cancel');
+      if (r?.payment_status === 'PAID') { const data = await queryPaymentStatus(pending); closeBox(); recordPaidOrder(data, pending); return; }
+      setPendingPay(null);
+      closeBox();
+      toast(payment === 'cancel' || momoCode === '1006' ? 'Bạn đã huỷ thanh toán. Đơn chưa trả tiền đã được huỷ, giỏ hàng vẫn được giữ.'
+        : 'Cổng thanh toán báo giao dịch không thành công. Đơn đã được huỷ, giỏ hàng vẫn được giữ, bạn có thể đặt lại.');
+      return;
+    }
     for (let attempt = 0; attempt < 35; attempt++) {
       const data = await queryPaymentStatus(pending);
       if (data.payment_status === 'PAID') {

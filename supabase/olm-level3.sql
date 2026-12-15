@@ -11,8 +11,17 @@
 -- =====================================================================================
 -- 0. Cột và trạng thái mới
 -- =====================================================================================
+-- [1] Thêm cột `completed_at` (kiểu `timestamptz`: ngày giờ kèm múi giờ) vào bảng `public.orders`
+--     để lưu mốc thời gian đơn hàng chuyển sang trạng thái 'completed' (do trigger `order_guard_transition` tự gán `now()`).
+--     Dùng `add column if not exists` để có thể chạy lại script nhiều lần (idempotent) mà không báo lỗi nếu cột đã tồn tại.
 alter table public.orders add column if not exists completed_at timestamptz;
+-- [2] Thêm cột `delivery_note` (kiểu `text`: chuỗi ký tự độ dài linh hoạt) vào bảng `public.orders`
+--     để lưu lý do giao hàng thất bại khi admin cập nhật trạng thái 'delivery_failed' qua hàm `admin_set_status`,
+--     đồng thời hiển thị trong nội dung thông báo gửi khách hàng (`notify_order_history` -> `public.notifications`).
 alter table public.orders add column if not exists delivery_note text;            -- lý do giao không thành công
+-- [3] Thêm cột `exchange_of` (kiểu `text`, khóa ngoại tự tham chiếu `public.orders(id)`) vào bảng `public.orders`
+--     để liên kết đơn làm lại món (tạo bởi `admin_exchange_return`) với đơn hàng gốc (và bỏ qua tích điểm trong `order_loyalty`).
+--     `on delete set null` giúp nếu đơn gốc bị xóa, giá trị `exchange_of` tự đặt về NULL thay vì lỗi ràng buộc khóa ngoại.
 alter table public.orders add column if not exists exchange_of text references public.orders (id) on delete set null; -- đơn làm lại món cho đơn nào
 
 -- orders.status: thêm 'completed' và 'delivery_failed'
