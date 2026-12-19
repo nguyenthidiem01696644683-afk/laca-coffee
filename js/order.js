@@ -6,7 +6,7 @@
 const EDIT_MS = 5 * 60 * 1000;
 const processingLeft = (o) => o && o.status === 'confirmed' && o.ts ? Math.max(0, EDIT_MS - (Date.now() - o.ts)) : 0;
 // Online orders (SePay / MoMo) must not be edited/cancelled through the legacy client-side flow.
-const isOnlinePay = (o) => ['sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card'].includes(o?.pay);
+const isOnlinePay = (o) => ['sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card', 'wallet'].includes(o?.pay);
 const editLeft = (o) => !o || isOnlinePay(o) || o.paymentStatus === 'PENDING' || o.paymentStatus === 'EXPIRED' ? 0 : (o.status === 'confirmed' && o.ts && o.snap ? processingLeft(o) : 0);
 const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function promote(o) {
@@ -15,7 +15,7 @@ function promote(o) {
 }
 // Refunds for legacy methods are only illustrative; sandbox methods never move real money.
 const REFUND_TO = { qr: 'tài khoản ngân hàng đã chuyển', momo: 'ví MoMo', zalo: 'ví ZaloPay', card: 'thẻ Visa / Mastercard' };
-const refundOf = (o) => (!o || ['cod', 'sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card'].includes(o.pay) ? null : { amount: o.total, to: REFUND_TO[o.pay] || PAY[o.pay]?.[0] || 'phương thức thanh toán ban đầu', days: o.pay === 'card' ? '5–15 ngày làm việc' : '1–3 ngày làm việc' });
+const refundOf = (o) => (!o || ['cod', 'sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card', 'wallet'].includes(o.pay) ? null : { amount: o.total, to: REFUND_TO[o.pay] || PAY[o.pay]?.[0] || 'phương thức thanh toán ban đầu', days: o.pay === 'card' ? '5–15 ngày làm việc' : '1–3 ngày làm việc' });
 const PAY_STATE = { UNPAID: 'Thu tiền khi nhận hàng', PENDING: 'Chờ xác nhận', PAID: 'Đã thanh toán', EXPIRED: 'Hết hạn thanh toán', FAILED: 'Thanh toán không thành công', PARTIALLY_REFUNDED: 'Đã hoàn một phần', REFUNDED: 'Đã hoàn tiền' };
 const refundText = (r) => `Hoàn ${money(r.amount)} về ${r.to} trong ${r.days}`;
 const refundNote = (o) => (o.status !== 'cancel' ? '' : `<p class="refund-note">${o.refund ? `<b>Đang hoàn tiền:</b> ${refundText(o.refund)}.` : isOnlinePay(o) ? (o.paymentStatus === 'PAID' ? 'Đơn đã thanh toán online: cửa hàng đã tạo khoản hoàn tiền, bạn xem tiến độ ở mục Hoàn tiền bên dưới.' : 'Đơn chưa thanh toán nên không cần hoàn tiền.') : 'Đơn trả tiền khi nhận nên không cần hoàn tiền.'}</p>`);
@@ -273,7 +273,7 @@ async function loadReturns(o) {
 // Khách xem lại / in / lưu PDF biên lai cho mỗi khoản hoàn đã xong. Mã giao dịch do admin nhập lúc xác nhận,
 // trùng với mã trên biên lai ngân hàng / MoMo nên khách tự đối chiếu được.
 const RCPT = {};
-const RCPT_METHOD = { sepay_qr: 'Chuyển khoản ngân hàng', sepay_sandbox: 'Chuyển khoản ngân hàng', momo_sandbox: 'Ví MoMo', momo_card: 'Thẻ ATM nội địa qua MoMo', cod: 'Tiền mặt tại cửa hàng' };
+const RCPT_METHOD = { sepay_qr: 'Chuyển khoản ngân hàng', sepay_sandbox: 'Chuyển khoản ngân hàng', momo_sandbox: 'Ví MoMo', momo_card: 'Thẻ ATM nội địa qua MoMo', cod: 'Tiền mặt tại cửa hàng', wallet: 'Số dư LaCa' };
 const rcptNo = (id) => `HT-${String(id).padStart(6, '0')}`;
 const rcptTime = (t) => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
 function rcptHTML(o, f, refunded) {
@@ -322,11 +322,16 @@ const BANKS = [['970436', 'Vietcombank'], ['970415', 'VietinBank'], ['970418', '
   ['970452', 'KienlongBank'], ['970412', 'PVcomBank'], ['970409', 'Bac A Bank'], ['970425', 'ABBANK'], ['546034', 'Cake by VPBank'], ['963388', 'Timo']];
 // tên chủ tài khoản giống app ngân hàng: IN HOA, không dấu
 const bankName = (v) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trimStart();
-const destText = (d) => !d ? '' : d.type === 'cash' ? 'Nhận tiền mặt tại cửa hàng' : d.type === 'momo' ? `Ví MoMo ${d.account}` : `${d.bank_name} ${d.account}${d.name ? ` · ${d.name}` : ''}`;
+const destText = (d) => !d ? '' : d.type === 'wallet' ? 'Số dư LaCa' : d.type === 'cash' ? 'Nhận tiền mặt tại cửa hàng' : d.type === 'momo' ? `Ví MoMo ${d.account}` : `${d.bank_name} ${d.account}${d.name ? ` · ${d.name}` : ''}`;
 function destForm(o) {
-  const def = o.pay === 'cod' ? 'cash' : String(o.pay).startsWith('momo') ? 'momo' : 'bank';
+  // Số dư LaCa (supabase/so-du-laca.sql): chỉ đơn đặt bằng tài khoản; duyệt là tiền vào số dư ngay. Đơn trả bằng số dư thì hoàn về số dư.
+  const canWallet = !!me()?.cloud;
+  if (o.pay === 'wallet') return `<fieldset class="oedit-dlg__opts dest" data-dest><legend class="h-block" style="font-size:15px">Nhận tiền hoàn qua</legend>
+    <label class="oedit-dlg__opt"><input type="radio" name="dest-t" value="wallet" checked><span><b>Số dư LaCa</b><small>Đơn trả bằng số dư nên tiền hoàn về lại số dư ngay khi LaCa duyệt</small></span></label></fieldset>`;
+  const def = canWallet ? 'wallet' : o.pay === 'cod' ? 'cash' : String(o.pay).startsWith('momo') ? 'momo' : 'bank';
   const opt = (v, t, d) => `<label class="oedit-dlg__opt"><input type="radio" name="dest-t" value="${v}"${v === def ? ' checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`;
   return `<fieldset class="oedit-dlg__opts dest" data-dest><legend class="h-block" style="font-size:15px">Nhận tiền hoàn qua</legend>
+    ${canWallet ? opt('wallet', 'Số dư LaCa · nhận ngay', 'Tiền vào tài khoản LaCa ngay khi duyệt, dùng trả đơn sau (không rút ra tiền mặt)') : ''}
     ${opt('bank', 'Tài khoản ngân hàng', 'LaCa chuyển khoản tới tài khoản bạn khai bên dưới')}
     ${opt('momo', 'Ví MoMo', 'LaCa chuyển tới số điện thoại MoMo của bạn')}
     ${o.pay === 'cod' ? opt('cash', 'Tiền mặt tại cửa hàng', 'Mang mã đơn tới quầy LaCa để nhận lại tiền') : ''}
@@ -354,6 +359,7 @@ function destRead(root) {
   const t = $('input[name=dest-t]:checked', root)?.value;
   if (!t) return { err: 'Chọn nơi nhận tiền hoàn.' };
   if (t === 'cash') return { dest: { type: 'cash' } };
+  if (t === 'wallet') return { dest: { type: 'wallet' } };
   if (t === 'momo') {
     const a = $('#dest-momo', root).value.replace(/[\s.-]/g, '');
     return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(a) ? { dest: { type: 'momo', account: a } } : { err: 'Số điện thoại MoMo chưa đúng.', el: $('#dest-momo', root) };

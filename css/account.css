@@ -46,3 +46,15 @@
 @media (max-width: 640px) {
   .qtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Số dư LaCa (js/account.js · tab wallet) */
+.points--wallet { margin-top: 8px; text-decoration: none; color: inherit; }
+.wallet-hero { display: grid; gap: 10px; }
+.wallet-hero__bal { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 6vw, 48px); line-height: 1; }
+.wallet-list { display: grid; gap: 0; padding: 4px 16px; }
+.wallet-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1.5px dashed rgba(34,26,23,.2); }
+.wallet-row:last-child { border-bottom: 0; }
+.wallet-row > div { display: grid; gap: 2px; }
+.wallet-row .subtle { font-size: 13px; }
+.wallet-plus { color: #2F7D32; }
+.wallet-minus { color: #B3261E; }

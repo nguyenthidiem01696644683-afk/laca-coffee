@@ -2,11 +2,31 @@
 'use strict';
 
 /* ================= CHECKOUT ================= */
+/* Số dư LaCa (supabase/so-du-laca.sql): tiền hoàn khách chọn nhận vào tài khoản, dùng để trả đơn sau.
+ * Trình duyệt chỉ hiện số dư để khách chọn; trừ tiền và kiểm tra đủ / không đủ là việc của máy chủ. */
+let WALLET = null, walletLoading = false;
+async function loadWallet() {
+  if (walletLoading) return; walletLoading = true;
+  try {
+    const { data, error } = await cloud.sb.rpc('get_my_wallet');
+    WALLET = error ? { balance: 0, error: true } : { balance: Number(data?.balance || 0), history: data?.history || [] };
+  } catch { WALLET = { balance: 0, error: true }; }
+  walletLoading = false;
+  if (cur === 'checkout') renderCheckout();
+}
+const walletUsable = (total) => !!me()?.cloud && WALLET && !WALLET.error && WALLET.balance >= total && total > 0;
+function walletCard(total) {
+  const [n, logo, c] = PAY.wallet, u = me()?.cloud, ok = walletUsable(total);
+  const d = !u ? 'Đăng nhập tài khoản để dùng số dư từ các lần hoàn tiền' : !WALLET ? 'Đang tải số dư…'
+    : `Số dư hiện có <b>${money(WALLET.balance)}</b>${ok ? ' · trừ ngay, đơn xác nhận tức thì' : ' · chưa đủ cho đơn này'}`;
+  return `<label class="rcard${ok ? '' : ' rcard--off'}"><input type="radio" name="pay" value="wallet"${S.pay === 'wallet' && ok ? ' checked' : ''}${ok ? '' : ' disabled'}><span class="rcard__dot"></span><span class="paylogo paylogo--${c}">${logo}</span><span class="rcard__main"><span class="rcard__title">${n}</span><span class="rcard__desc">${d}</span></span></label>`;
+}
 const STEPS = ['Thông tin giao hàng', 'Giao hàng', 'Thanh toán', 'Xác nhận'];
 let step = S.coStep || 1; // order.js sends people back to a given step ("Sửa đơn", "Chọn phương thức khác")
 if (S.coStep) { delete S.coStep; save(); }
 function renderCheckout() {
-  if (!['sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card', 'cod'].includes(S.pay)) S.pay = 'sepay_qr';
+  if (!['sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card', 'cod', 'wallet'].includes(S.pay)) S.pay = 'sepay_qr';
+  if (me()?.cloud && cloud?.sb && WALLET === null) loadWallet();
   if (!S.cart.length) return go('cart');
   if (S.ship === 'table' && !tableNow()) S.ship = 'fast';
   const tb = S.ship === 'table' && tableNow(); if (tb) S.info.when = 'now';
@@ -57,7 +77,7 @@ function renderCheckout() {
         </section>
         <section class="cstep" data-cstep="3"${one || step === 3 ? '' : ' hidden'}>
           <span class="sticker sticker--pink" style="justify-self:start">Phương thức thanh toán</span>
-          <div class="rcards">${[['sepay_qr', PAY.sepay_qr], ['sepay_sandbox', PAY.sepay_sandbox], ['momo_sandbox', PAY.momo_sandbox], ['momo_card', PAY.momo_card], ['cod', PAY.cod]].map(([k, [n, logo, c, d]]) => `<label class="rcard"><input type="radio" name="pay" value="${k}"${S.pay === k ? ' checked' : ''}><span class="rcard__dot"></span><span class="paylogo paylogo--${c}">${logo}</span><span class="rcard__main"><span class="rcard__title">${n}</span><span class="rcard__desc">${d}</span></span></label>`).join('')}</div>
+          <div class="rcards">${[['sepay_qr', PAY.sepay_qr], ['sepay_sandbox', PAY.sepay_sandbox], ['momo_sandbox', PAY.momo_sandbox], ['momo_card', PAY.momo_card], ['cod', PAY.cod]].map(([k, [n, logo, c, d]]) => `<label class="rcard"><input type="radio" name="pay" value="${k}"${S.pay === k ? ' checked' : ''}><span class="rcard__dot"></span><span class="paylogo paylogo--${c}">${logo}</span><span class="rcard__main"><span class="rcard__title">${n}</span><span class="rcard__desc">${d}</span></span></label>`).join('')}${walletCard(t.total)}</div>
 
           ${trustHTML()}
           <div class="cstep__nav"><button class="btn" type="button" data-back>${ico('arrow-left')}Quay lại</button><button class="btn btn--go desk" type="button" data-next>Tiếp tục: Xác nhận${ico('arrow')}</button></div>
@@ -110,6 +130,7 @@ function validate(n) {
   }
 
   if (n === 4 && !$('#f-consent').checked) errs.consent = 'Tick đồng ý điều khoản để đặt hàng.';
+  if ((n === 3 || n === 4) && (f.elements.pay?.value || S.pay) === 'wallet' && !walletUsable(totals().total)) { toast(me()?.cloud ? 'Số dư LaCa chưa đủ cho đơn này, bạn chọn cách thanh toán khác nhé.' : 'Đăng nhập để thanh toán bằng Số dư LaCa.'); return false; }
   $$('[data-err]', f).forEach((el) => { const k = el.dataset.err, m = errs[k] || ''; if ($(`[data-cstep="${n}"]`, f).contains(el)) { el.textContent = m; const inp = f.elements[k]; if (inp && inp.setAttribute) inp.setAttribute('aria-invalid', m ? 'true' : 'false'); } });
   const first = Object.keys(errs)[0]; if (first) (f.elements[first] || $('#f-consent')).focus();
   return !first;

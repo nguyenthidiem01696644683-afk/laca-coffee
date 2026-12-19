@@ -102,9 +102,11 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     // payMethod = lựa chọn của khách (orders.pay); provider = bên xử lý thanh toán (orders.payment_provider)
-    const PAY_METHODS = ["sepay_sandbox", "sepay_qr", "momo_sandbox", "momo_card", "cod"];
+    // wallet = Số dư LaCa (supabase/so-du-laca.sql): trừ số dư tài khoản, đơn PAID ngay, không qua cổng thanh toán
+    const PAY_METHODS = ["sepay_sandbox", "sepay_qr", "momo_sandbox", "momo_card", "cod", "wallet"];
     const payMethod = PAY_METHODS.includes(body?.pay) ? body.pay : "sepay_sandbox";
-    const provider = payMethod === "momo_card" ? "momo_sandbox" : payMethod;
+    const provider = payMethod === "momo_card" ? "momo_sandbox" : payMethod === "wallet" ? "laca_wallet" : payMethod;
+    const isWallet = provider === "laca_wallet";
     const isCod = provider === "cod";
     if (provider === "sepay_qr" && (!SEPAY_QR_BANK || !SEPAY_QR_ACCOUNT)) return json({ error: "Máy chủ chưa cấu hình tài khoản nhận VietQR." }, 500);
     if (provider === "sepay_sandbox" && (!SEPAY_MERCHANT_ID || !SEPAY_SECRET_KEY)) return json({ error: "Máy chủ chưa cấu hình SePay." }, 500);
@@ -138,6 +140,7 @@ Deno.serve(async (req) => {
       }
       userId = data.user.id;
     }
+    if (isWallet && !userId) return json({ error: "Đăng nhập tài khoản để thanh toán bằng Số dư LaCa." }, 401);
 
     const items = rawItems.map((item: any) => {
       const id = cleanText(item?.id, 80);
@@ -282,7 +285,7 @@ Deno.serve(async (req) => {
     const orderId = makeId();
     const invoiceNumber = orderId.replace(/[^A-Z0-9_-]/g, "");
     // COD không có hạn thanh toán: thu tiền khi giao, đơn chuyển "Đã giao" thì thanh toán tự thành PAID (supabase/cod-va-the.sql)
-    const expiresAt = isCod ? null : new Date(Date.now() + (provider === "sepay_qr" ? QR_MINUTES : 10) * 60 * 1000).toISOString();
+    const expiresAt = isCod || isWallet ? null : new Date(Date.now() + (provider === "sepay_qr" ? QR_MINUTES : 10) * 60 * 1000).toISOString();
     // VietQR: mã thanh toán "DH" + 8 chữ số, khách chuyển khoản với đúng nội dung này; webhook tách mã bằng regex
     const paymentCode = provider === "sepay_qr" ? `DH${String(crypto.getRandomValues(new Uint32Array(1))[0] % 100000000).padStart(8, "0")}` : null;
     const orderRow = {
@@ -310,6 +313,17 @@ Deno.serve(async (req) => {
       throw txError;
     }
 
+    if (isWallet) {
+      // trừ số dư (khoá dòng ví, đủ tiền mới trừ) → đơn PAID ngay; không đủ → huỷ đơn để trả hàng về kho
+      const { error: payError } = await admin.rpc("wallet_pay_order", { p_order_id: orderId, p_user: userId });
+      if (payError) {
+        await admin.from("orders").update({ status: "cancel", payment_status: "FAILED" }).eq("id", orderId).eq("payment_status", "PENDING");
+        await admin.from("payment_transactions").update({ status: "FAILED", updated_at: new Date().toISOString() }).eq("order_id", orderId).eq("status", "PENDING");
+        return json({ error: payError.message || "Không trừ được Số dư LaCa.", code: "WALLET" }, 402);
+      }
+      return json({ success: true, provider, pay: payMethod, order_id: orderId, amount: total, status: "confirmed", payment_status: "PAID",
+        total, sub, fee, disc: disc + trial, voucher: voucherCode || null, ship, items: snapItems, address, table_no: tableNo, created_at: new Date().toISOString() });
+    }
     if (isCod) {
       // trả đủ thông tin đơn để trang web hiện hoá đơn ngay (giống get-sepay-payment-status)
       return json({ success: true, provider, pay: payMethod, order_id: orderId, amount: total, status: "confirmed", payment_status: "UNPAID",

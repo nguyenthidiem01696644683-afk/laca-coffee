@@ -154,4 +154,4 @@ A.el.addEventListener('click', (e) => {
   const un = e.target.closest('[data-usecode-now]'); if (un) { S.voucher = un.dataset.usecodeNow; save(); closeAuth(); toast(`Mã ${S.voucher} sẽ áp dụng cho giỏ hàng hiện tại`, ['Xem giỏ', () => go('cart')]); }
 });
 $('#acct-btn').addEventListener('click', () => openAuth(me() ? 'me' : 'welcome'));
-const ACC_NAV = [['account', 'user', 'Tổng quan'], ['account-orders', 'package', 'Đơn hàng của tôi'], ['account-wishlist', 'heart', 'Món yêu thích'], ['account-vouchers', 'ticket', 'Voucher'], ['account-addresses', 'pin', 'Địa chỉ'], ['account-taste', 'coffee', 'Gu của tôi'], ['account-settings', 'sliders', 'Cài đặt tài khoản']];
+const ACC_NAV = [['account', 'user', 'Tổng quan'], ['account-orders', 'package', 'Đơn hàng của tôi'], ['account-wallet', 'card', 'Số dư LaCa'], ['account-wishlist', 'heart', 'Món yêu thích'], ['account-vouchers', 'ticket', 'Voucher'], ['account-addresses', 'pin', 'Địa chỉ'], ['account-taste', 'coffee', 'Gu của tôi'], ['account-settings', 'sliders', 'Cài đặt tài khoản']];

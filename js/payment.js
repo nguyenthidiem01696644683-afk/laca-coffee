@@ -4,8 +4,8 @@
 let paymentBusy = false;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // các phương thức đặt qua máy chủ (create-sepay-payment tự tính giá); COD cũng vậy, chỉ là thu tiền sau
-const ONLINE_PAY = ['sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card', 'cod'];
-const PAY_NAME = { sepay_qr: 'Ngân hàng', sepay_sandbox: 'SePay', momo_sandbox: 'MoMo', momo_card: 'MoMo', cod: 'COD' };
+const ONLINE_PAY = ['sepay_qr', 'sepay_sandbox', 'momo_sandbox', 'momo_card', 'cod', 'wallet'];
+const PAY_NAME = { sepay_qr: 'Ngân hàng', sepay_sandbox: 'SePay', momo_sandbox: 'MoMo', momo_card: 'MoMo', cod: 'COD', wallet: 'Số dư LaCa' };
 
 function paymentErrorMessage(error, data) {
   return data?.error || error?.message || 'Không thể khởi tạo thanh toán. Vui lòng thử lại.';
@@ -42,7 +42,7 @@ async function invokeCreatePayment(body) {
     }
   }
   const { data, error, detail } = r;
-  const ok = data?.success && (data.provider === 'cod' ? data.order_id : data.provider === 'sepay_qr' ? data.qr_url && data.payment_code : data.provider === 'momo_sandbox' ? (data.relay ? data.momo_request : data.pay_url) : data.checkout_url && data.checkout_fields);
+  const ok = data?.success && (data.provider === 'cod' || data.provider === 'laca_wallet' ? data.order_id : data.provider === 'sepay_qr' ? data.qr_url && data.payment_code : data.provider === 'momo_sandbox' ? (data.relay ? data.momo_request : data.pay_url) : data.checkout_url && data.checkout_fields);
   if (error || !ok) throw new Error(paymentErrorMessage(error, detail));
   return data;
 }
@@ -97,6 +97,7 @@ async function beginCheckoutPayment() {
       ...(data.provider === 'sepay_qr' ? { qr: { url: data.qr_url, code: data.payment_code, amount: data.amount, bank: data.bank } } : {}),
     });
 
+    if (data.provider === 'laca_wallet') { WALLET = null; recordPaidOrder(data, pendingPay(), 'PAID'); return; } // Số dư LaCa: máy chủ đã trừ số dư, đơn PAID ngay
     if (data.provider === 'cod') { recordPaidOrder(data, pendingPay(), 'UNPAID'); return; } // COD: không qua cổng thanh toán, thu tiền khi giao
     if (data.provider === 'sepay_qr') { openVietQR(pendingPay()); return; } // hiện mã QR ngay trên trang, chờ webhook biến động số dư
     if (data.provider === 'momo_sandbox' && data.mock) { openMomoMock(data, phone); return; } // MOMO_MODE = mock trên máy chủ

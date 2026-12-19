@@ -4,7 +4,18 @@
 /* ================= ACCOUNT PAGE ================= */
 const orderCard = (o, live) => { const p = BY[o.lines[0].id], st = STATUS[o.status] || STATUS.new, n = o.lines.reduce((a, l) => a + l.qty, 0); return `<article class="ordercard${live ? ' ordercard--live' : ''}"><img src="${img(p.img)}" alt=""><div><div class="ordercard__id">#${o.id} · ${o.at}</div><b style="font-family:var(--font-display);font-weight:400;font-size:17px">${esc(p.name)}${o.lines.length > 1 ? ` + ${o.lines.length - 1} món khác` : ''}</b><div class="subtle" style="${live ? 'color:var(--ink)' : ''}">${n} món · ${money(o.total)}</div></div><div class="ordercard__right"><span class="badge badge--${st[1]}">${st[0]}${o.status === 'cancel' && o.refund ? ' · đang hoàn tiền' : ''}</span><div class="pdp__facts">${editLeft(promote(o)) ? `<button class="btn btn--sm btn--dark" type="button" data-edit-order="${o.id}">Sửa / huỷ</button>` : ''}<a class="btn btn--sm" href="#track-${o.id}">Theo dõi</a><button class="btn btn--sm btn--lime" type="button" data-reorder="${o.id}">Đặt lại đơn hàng</button></div></div></article>`; };
 const GUEST_MSG = { orders: 'theo dõi và đặt lại đơn hàng', wishlist: 'xem lại món yêu thích', vouchers: 'lưu và dùng voucher', addresses: 'lưu địa chỉ giao hàng', taste: 'lưu gu uống của bạn', settings: 'quản lý tài khoản' };
+let ACC_WALLET = null, accWalletBusy = false;
+async function loadAccWallet() {
+  if (accWalletBusy || !cloud?.sb) return; accWalletBusy = true;
+  try { const { data, error } = await cloud.sb.rpc('get_my_wallet'); ACC_WALLET = error ? { balance: 0, history: [], error: true } : { balance: Number(data?.balance || 0), history: data?.history || [] }; }
+  catch { ACC_WALLET = { balance: 0, history: [], error: true }; }
+  accWalletBusy = false;
+  if (cur === 'account') renderAccount(ACC_TAB);
+}
+let ACC_TAB = '';
 function renderAccount(tab) {
+  ACC_TAB = tab || '';
+  if (me()?.cloud && ACC_WALLET === null) loadAccWallet();
   const u = me(), root = $('#account-root');
   if (!u) {
     const recent = S.orders.filter((o) => !o.user).slice(0, 3);
@@ -18,7 +29,7 @@ function renderAccount(tab) {
     return;
   }
   const pts = u.points || 0, t = tab || '', orders = allOrders();
-  const side = `<aside class="acc-side stack"><div class="panel profile"><div class="profile__who"><span class="avatar">${esc(initials(u.name))}</span><div><b>${esc(u.name)}</b><span class="subtle">${pts >= 450 ? 'Thành viên Vàng' : 'Thành viên mới'}</span></div></div><div class="points"><span class="muted">Điểm tích luỹ</span><b>${pts} LACA</b></div></div>
+  const side = `<aside class="acc-side stack"><div class="panel profile"><div class="profile__who"><span class="avatar">${esc(initials(u.name))}</span><div><b>${esc(u.name)}</b><span class="subtle">${pts >= 450 ? 'Thành viên Vàng' : 'Thành viên mới'}</span></div></div><div class="points"><span class="muted">Điểm tích luỹ</span><b>${pts} LACA</b></div>${u.cloud ? `<a class="points points--wallet" href="#account-wallet"><span class="muted">Số dư LaCa</span><b data-wallet-bal>${ACC_WALLET ? money(ACC_WALLET.balance) : '…'}</b></a>` : ''}</div>
     <nav class="snav" aria-label="Tài khoản">${u.role === 'admin' ? `<a href="#admin" class="snav__admin">${ico('trend')}Trang quản trị</a>` : ''}${ACC_NAV.map(([h, i, n]) => `<a href="#${h}"${h === (t ? 'account-' + t : 'account') ? ' aria-current="page"' : ''}>${ico(i)}${n}${h === 'account-vouchers' ? `<span class="pill__n">${u.saved.length}</span>` : h === 'account-wishlist' ? `<span class="pill__n">${u.favs.length}</span>` : ''}</a>`).join('')}</nav></aside>`;
   const vcard = (v) => `<article class="voucher${v.c ? ' voucher--' + v.c : ''}"><div class="voucher__stub"><span class="voucher__value">${v.value}</span><span class="voucher__code">${v.code}</span></div><div class="voucher__body"><b>${v.cond}</b><span class="subtle">HSD: ${v.exp}</span><button class="btn" type="button" data-usecode="${v.code}">Dùng ngay</button></div></article>`;
   const empty = (i, h, p, a) => `<div class="empty-state"><span class="bigmark">${ico(i)}</span><h2>${h}</h2><p>${p}</p>${a}</div>`;
@@ -33,11 +44,22 @@ function renderAccount(tab) {
       <div class="qtiles">
         <a class="qtile" href="#account-wishlist">${ico('heart')}<b>${u.favs.length}</b><span>Món yêu thích</span></a>
         <a class="qtile" href="#account-vouchers">${ico('ticket')}<b>${u.saved.length}</b><span>Voucher</span></a>
+        ${u.cloud ? `<a class="qtile" href="#account-wallet">${ico('card')}<b data-wallet-bal>${ACC_WALLET ? money(ACC_WALLET.balance) : '…'}</b><span>Số dư LaCa</span></a>` : ''}
         <a class="qtile" href="#account-addresses">${ico('pin')}<b>${u.addrs.length}</b><span>Địa chỉ</span></a>
         <a class="qtile" href="#account-taste">${ico('coffee')}<b>${Object.values(u.prefs).flat().length || '–'}</b><span>Gu của tôi</span></a>
       </div>`;
   } else if (t === 'orders') {
     main = `<h1 class="h-page">Đơn hàng của tôi</h1>${orders.length ? `<div class="stack">${orders.map((o) => orderCard(o)).join('')}</div>` : empty('package', 'Chưa có đơn nào', 'Đơn bạn đặt khi đã đăng nhập sẽ hiện ở đây để theo dõi và đặt lại.', '<a class="btn btn--dark" href="#menu">Xem menu</a>')}`;
+  } else if (t === 'wallet') {
+    // Số dư LaCa (supabase/so-du-laca.sql): tiền hoàn chọn nhận vào tài khoản; dùng ở bước thanh toán, không rút ra tiền mặt
+    const w = ACC_WALLET, KIND = { refund: 'Hoàn tiền', pay: 'Thanh toán', adjust: 'Điều chỉnh' };
+    main = `<h1 class="h-page">Số dư LaCa</h1>
+      <div class="panel wallet-hero"><span class="muted">Số dư hiện có</span><b class="wallet-hero__bal">${w ? money(w.balance) : '…'}</b>
+        <p class="subtle" style="margin:0">Khi báo lỗi đơn, chọn <b>"Số dư LaCa · nhận ngay"</b>: LaCa duyệt là tiền vào đây ngay, không phải chờ chuyển khoản. Dùng số dư ở bước thanh toán, đơn xác nhận tức thì. Số dư chỉ dùng mua hàng tại LaCa, không rút ra tiền mặt.</p>
+        ${w && w.balance > 0 ? '<div><a class="btn btn--go" href="#menu"><span>Dùng số dư đặt món</span></a></div>' : ''}</div>
+      <div class="stack"><h2 class="h-block">Lịch sử</h2>${!w ? '<p class="muted">Đang tải…</p>' : w.error ? '<p class="muted">Chưa tải được số dư, thử tải lại trang.</p>' : w.history.length
+        ? `<div class="panel wallet-list">${w.history.map((x) => `<div class="wallet-row"><div><span><b>${KIND[x.kind] || x.kind}</b>${x.order_id ? ` · <a href="#track-${esc(x.order_id)}">#${esc(x.order_id)}</a>` : ''}</span><span class="subtle">${new Date(x.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}${x.kind === 'adjust' && x.note ? ` · ${esc(x.note)}` : ''}</span></div><b class="${x.amount > 0 ? 'wallet-plus' : 'wallet-minus'}">${x.amount > 0 ? '+' : '−'}${money(Math.abs(x.amount))}</b></div>`).join('')}</div>`
+        : '<p class="muted">Chưa có giao dịch nào.</p>'}</div>`;
   } else if (t === 'wishlist') {
     main = `<h1 class="h-page">Món yêu thích</h1>${u.favs.length ? `<div class="grid3">${u.favs.map((id) => card(BY[id])).join('')}</div>` : empty('heart', 'Chưa thả tim món nào', 'Bấm vào trái tim trên mỗi món để lưu lại đây.', '<a class="btn btn--dark" href="#menu">Xem menu</a>')}`;
   } else if (t === 'vouchers') {

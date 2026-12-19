@@ -112,7 +112,8 @@ function activeHTML() {
       <dl class="drv-info"><dt>Khách</dt><dd>${esc(o.name)}</dd><dt>Điện thoại</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)} · Gọi</a></dd>
         <dt>Giao tới</dt><dd>${esc(o.address || '—')}${o.address ? ` · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}">Chỉ đường</a>` : ''}</dd></dl>
       <details class="drv-items"><summary>Món (${o.items.reduce((a, i) => a + i.qty, 0)}) · lấy tại LaCa Coffee</summary><ul>${o.items.map((i) => `<li><b>${esc(i.name)} × ${i.qty}</b>${opts(i.o) ? `<span>${esc(opts(i.o))}</span>` : ''}${i.note ? `<span>Ghi chú: ${esc(i.note)}</span>` : ''}</li>`).join('')}</ul></details>
-      ${o.status === 'delivery_failed' ? `<p class="drv-note">Đã báo giao không thành công${o.delivery_note ? `: ${esc(o.delivery_note)}` : ''}. Chờ cửa hàng sắp xếp giao lại.</p>`
+      ${o.status === 'delivery_failed' ? `<p class="drv-note">Đã báo giao không thành công${o.delivery_note ? `: ${esc(o.delivery_note)}` : ''}. Liên hệ được khách thì bấm <b>Giao lại</b>; không giao được nữa thì <b>Trả đơn</b> để cửa hàng xử lý.</p>
+          <div class="drv-acts"><button class="btn btn--go btn--block drv-big" type="button" data-pick="${esc(o.id)}">Giao lại</button><button class="btn btn--block" type="button" data-release="${esc(o.id)}">Trả đơn cho cửa hàng</button></div>`
         : o.status === 'shipping' ? `<div class="drv-acts"><button class="btn btn--go btn--block drv-big" type="button" data-done="${esc(o.id)}">${o.pay === 'cod' && o.payment_status !== 'PAID' ? `Đã giao & thu ${money(o.total)}` : 'Đã giao cho khách'}</button><button class="btn btn--block" type="button" data-fail="${esc(o.id)}">Giao không thành công</button></div>`
         : `<div class="drv-acts"><button class="btn btn--go btn--block drv-big" type="button" data-pick="${esc(o.id)}">Đã lấy hàng, bắt đầu giao</button><button class="btn btn--block" type="button" data-release="${esc(o.id)}">Trả đơn</button></div>`}
     </article>`;
@@ -141,7 +142,7 @@ function ask(kind, id) {
   const T = {
     done: ['Xác nhận đã giao?', `Đơn <b>#${esc(o.id)}</b> chuyển sang <b>Đã giao</b>${cod ? ` và ghi nhận <b>đã thu ${money(o.total)}</b> tiền mặt` : ''}.`, 'Ghi chú (không bắt buộc)', 'Xác nhận đã giao'],
     fail: ['Giao không thành công', 'Chọn hoặc ghi lý do. Khách và cửa hàng sẽ thấy lý do này.', 'Lý do (bắt buộc)', 'Gửi báo cáo'],
-    release: ['Trả đơn?', 'Đơn quay lại danh sách chờ để tài xế khác nhận. Chỉ trả được khi chưa lấy hàng.', 'Lý do (không bắt buộc)', 'Trả đơn'],
+    release: ['Trả đơn?', 'Chưa lấy hàng: đơn quay lại danh sách chờ để tài xế khác nhận. Đã giao không thành công: đơn chuyển về cửa hàng xử lý.', 'Lý do (không bắt buộc)', 'Trả đơn'],
   }[kind];
   d.innerHTML = `<form method="dialog" novalidate><h2 id="drv-dlg-h">${T[0]}</h2><p>${T[1]}</p>
     ${kind === 'fail' ? `<div class="drv-chips">${REASONS.map((r) => `<button class="drv-chip" type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
@@ -171,7 +172,7 @@ document.addEventListener('click', async (e) => {
   const ac = t.closest('[data-accept]');
   if (ac) { $('#drv-pop').hidden = true; ac.disabled = true; if (await act('shipper_accept', { p_id: ac.dataset.accept }, 'Đã nhận đơn! Tới LaCa Coffee lấy món nhé.')) { tab = 'active'; render(); } else ac.disabled = false; return; }
   if (t.closest('[data-pop-x]')) { $('#drv-pop').hidden = true; return; }
-  const pk = t.closest('[data-pick]'); if (pk) { pk.disabled = true; await act('shipper_pickup', { p_id: pk.dataset.pick }, 'Bắt đầu giao. Khách đã được báo.'); return; }
+  const pk = t.closest('[data-pick]'); if (pk) { pk.disabled = true; await act('shipper_pickup', { p_id: pk.dataset.pick }, F.active.find((x) => x.id === pk.dataset.pick)?.status === 'delivery_failed' ? 'Đang giao lại. Khách đã được báo.' : 'Bắt đầu giao. Khách đã được báo.'); return; }
   for (const k of ['done', 'fail', 'release']) { const b = t.closest(`[data-${k}]`); if (b) return ask(k, b.dataset[k]); }
   if (t.closest('[data-online]')) return setOnline(true);
   if (t.closest('#drv-out')) { await setOnline(false, true); await sb.auth.signOut(); stop(); renderLogin(); }

@@ -29,6 +29,7 @@ const SITE_URL = (Deno.env.get("SITE_URL") || "https://laca---coffee.web.app").r
 const PAY: Record<string, string> = {
   sepay_qr: "Chuyển khoản VietQR qua SePay", sepay_sandbox: "Chuyển khoản qua cổng SePay", momo_sandbox: "Ví MoMo",
   momo_card: "Thẻ ATM nội địa (Napas) qua MoMo", cod: "Tiền mặt khi nhận hàng (COD)", exchange: "Làm lại món miễn phí",
+  wallet: "Số dư LaCa",
 };
 const SHIP: Record<string, string> = {
   pickup: "Tự đến lấy tại cửa hàng", table: "Phục vụ tại bàn", fast: "LaCa Hoả Tốc (30 phút)", std: "Giao Nhanh Tiêu Chuẩn (1 giờ)",
@@ -51,12 +52,12 @@ type Job = { id: number; order_id: string; kind: string; to_email: string; to_na
 export type Refund = { id: number; amount: number; method: string; provider_ref: string | null; completed_at: string | null; refunded: number;
   dest_type?: string | null; dest_bank_name?: string | null; dest_account?: string | null; dest_name?: string | null };
 // nơi nhận tiền hoàn (supabase/tai-khoan-hoan-tien.sql), che số tài khoản: ••••2031
-const destLine = (rf: Refund) => /^SANDBOX-/i.test(rf.provider_ref ?? "") ? "Nguồn thanh toán gốc (mô phỏng – cổng thử nghiệm, không phát sinh tiền thật)" : !rf.dest_type ? "" : rf.dest_type === "cash" ? "Tiền mặt tại cửa hàng"
+const destLine = (rf: Refund) => rf.dest_type === "wallet" ? "Số dư LaCa (đã cộng vào tài khoản, dùng cho đơn sau)" : /^SANDBOX-/i.test(rf.provider_ref ?? "") ? "Nguồn thanh toán gốc (mô phỏng – cổng thử nghiệm, không phát sinh tiền thật)" : !rf.dest_type ? "" : rf.dest_type === "cash" ? "Tiền mặt tại cửa hàng"
   : `${rf.dest_type === "momo" ? "Ví MoMo" : rf.dest_bank_name ?? ""} ••••${String(rf.dest_account ?? "").slice(-4)}${rf.dest_name ? ` · ${rf.dest_name}` : ""}`;
 
 const RF_METHOD: Record<string, string> = {
   sepay_qr: "Chuyển khoản ngân hàng", sepay_sandbox: "Chuyển khoản ngân hàng", momo_sandbox: "Ví MoMo",
-  momo_card: "Thẻ ATM nội địa qua MoMo", cod: "Tiền mặt tại cửa hàng",
+  momo_card: "Thẻ ATM nội địa qua MoMo", cod: "Tiền mặt tại cửa hàng", wallet: "Số dư LaCa",
 };
 export const receiptNo = (id: number) => `HT-${String(id).padStart(6, "0")}`;
 const vnTime = (t: string | null) => t ? new Date(t).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "";

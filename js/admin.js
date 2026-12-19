@@ -71,13 +71,13 @@ const ADM = {
     prep: (row) => { const t = totals(row.items, '', row.ship); if (!row.items.length) throw new Error('Chọn ít nhất 1 món'); return { ...row, table_no: row.table_no || null, ship: row.table_no ? 'table' : row.ship, id: 'LACA-' + String(Math.floor(10000 + Math.random() * 89999)), sub: t.sub, fee: t.fee, disc: 0, total: t.sub + t.fee }; }, // shortcut: món nước luôn tính size M, chưa chọn size/topping; cần thì thêm ô chọn vào admLine
     after: () => { cloud.adminOrders = null; },
     // nút theo máy trạng thái (supabase/olm-level3.sql): giao không thành công → giao lại / huỷ; đã giao → hoàn tất
-    actions: (r) => `${admIsDelivery(r) && (r.shipper_id || ['shipping', 'delivery_failed', 'done'].includes(r.status)) ? `<button class="btn btn--sm btn--lime" type="button" data-adm-act="track" data-id="${esc(r.id)}">Theo dõi</button>` : ''}${r.shipper_id && ['confirmed', 'making'].includes(r.status) ? `<button class="btn btn--sm" type="button" data-adm-act="unship" data-id="${esc(r.id)}">Gỡ tài xế</button>` : ''}${{ shipping: [['failed', 'Giao thất bại']], delivery_failed: [['reship', 'Giao lại'], ['drop', 'Huỷ đơn']], done: [['complete', 'Hoàn tất']] }[r.status]?.map(([a, t]) => `<button class="btn btn--sm${a === 'drop' ? '' : ' btn--dark'}" type="button" data-adm-act="${a}" data-id="${esc(r.id)}">${t}</button>`).join('') || ''}<button class="btn btn--sm" type="button" data-adm-act="history" data-id="${esc(r.id)}">Lịch sử</button>`,
+    actions: (r) => `${admIsDelivery(r) && (r.shipper_id || ['shipping', 'delivery_failed', 'done'].includes(r.status)) ? `<button class="btn btn--sm btn--lime" type="button" data-adm-act="track" data-id="${esc(r.id)}">Theo dõi</button>` : ''}${r.shipper_id && ['confirmed', 'making', 'delivery_failed'].includes(r.status) ? `<button class="btn btn--sm" type="button" data-adm-act="unship" data-id="${esc(r.id)}">Gỡ tài xế</button>` : ''}${r.shipper_id && r.status === 'shipping' ? '<span class="subtle adm-drv-only">Tài xế đang cập nhật</span>' : ''}${(r.shipper_id ? { delivery_failed: [['drop', 'Huỷ đơn']], done: [['complete', 'Hoàn tất']] } : { shipping: [['failed', 'Giao thất bại']], delivery_failed: [['reship', 'Giao lại'], ['drop', 'Huỷ đơn']], done: [['complete', 'Hoàn tất']] })[r.status]?.map(([a, t]) => `<button class="btn btn--sm${a === 'drop' ? '' : ' btn--dark'}" type="button" data-adm-act="${a}" data-id="${esc(r.id)}">${t}</button>`).join('') || ''}<button class="btn btn--sm" type="button" data-adm-act="history" data-id="${esc(r.id)}">Lịch sử</button>`,
     onAct: async (act, r) => {
       if (act === 'history') return admHistory(r);
       if (act === 'track') return admTrack(r);
       if (act === 'unship') {
-        const v = await admAsk({ title: `Gỡ tài xế ${r.shipper_name || ''} khỏi đơn #${r.id}?`, body: 'Đơn quay lại danh sách chờ để tài xế khác nhận. Chỉ gỡ được khi tài xế chưa lấy hàng.', ok: 'Gỡ tài xế', fields: [['note', 'Lý do (không bắt buộc)', 'text', '']] });
-        if (v) return admRpc('shipper_release', { p_id: r.id, p_note: v.note }, 'Đã gỡ tài xế, đơn quay lại danh sách chờ');
+        const v = await admAsk({ title: `Gỡ tài xế ${r.shipper_name || ''} khỏi đơn #${r.id}?`, body: r.status === 'delivery_failed' ? 'Đơn giao không thành công. Gỡ tài xế xong, cửa hàng tự quyết định "Giao lại" (quán tự giao) hoặc "Huỷ đơn".' : 'Đơn quay lại danh sách chờ để tài xế khác nhận. Chỉ gỡ được khi tài xế chưa lấy hàng.', ok: 'Gỡ tài xế', fields: [['note', 'Lý do (không bắt buộc)', 'text', '']] });
+        if (v) return admRpc('shipper_release', { p_id: r.id, p_note: v.note }, r.status === 'delivery_failed' ? 'Đã gỡ tài xế, cửa hàng tự sắp xếp giao lại hoặc huỷ' : 'Đã gỡ tài xế, đơn quay lại danh sách chờ');
         return;
       }
       const cod = r.pay === 'cod' && r.payment_status === 'UNPAID';
@@ -114,17 +114,20 @@ const ADM = {
       if (!data.user?.identities?.length) throw new Error('Email này đã có tài khoản');
       if (row.role && row.role !== 'customer') { const r = await cloud.sb.from('profiles').update({ role: row.role }).eq('id', data.user.id); if (r.error) throw r.error; }
     },
+    // Số dư LaCa của khách (supabase/so-du-laca.sql): xem lịch sử + điều chỉnh tay có ghi lý do
+    actions: (r) => r.role === 'customer' || !r.role ? `<button class="btn btn--sm" type="button" data-adm-act="wallet" data-id="${esc(r.id)}">Số dư</button>` : '',
+    onAct: async (act, r) => { if (act === 'wallet') return admWallet(r); },
     remove: (id) => cloud.sb.rpc('admin_delete_user', { uid: id }) },
   returns: { title: 'Trả hàng', one: 'yêu cầu', table: 'return_requests', sql: 'olm-level2.sql', key: 'id', order: 'created_at', readOnly: 1,
     // return_requests có 2 khoá ngoại tới orders (order_id và replacement_order_id của olm-level3.sql) → phải chỉ rõ đi theo order_id
     select: '*, orders!return_requests_order_id_fkey(name, phone, total, pay, payment_status)',
-    note: 'Khách báo lỗi trong 24 giờ sau khi nhận, kèm ảnh món lỗi. Mỗi yêu cầu áp dụng cho CẢ ĐƠN (supabase/hoan-ca-don.sql): "Hoàn tiền" tạo khoản hoàn bằng toàn bộ số khách đã trả còn chưa hoàn (hệ thống tự tính, không sửa được); "Làm lại" tạo đơn mới 0đ giống hệt đơn gốc; từ chối thì ghi lý do để khách thấy. Mỗi đơn chỉ xử lý một lần.',
+    note: 'Khách báo lỗi trong 24 giờ sau khi nhận, kèm ảnh món lỗi. Mỗi yêu cầu áp dụng cho CẢ ĐƠN (supabase/hoan-ca-don.sql): "Duyệt hoàn tiền" duyệt và hoàn toàn bộ số khách đã trả còn chưa hoàn trong một bước (hệ thống tự tính, không sửa được; đơn cổng thử nghiệm tự hoàn về nguồn, đơn tiền thật quét mã VietQR điền sẵn rồi dán mã giao dịch); "Làm lại" tạo đơn mới 0đ giống hệt đơn gốc; từ chối thì ghi lý do để khách thấy. Mỗi đơn chỉ xử lý một lần.',
     cols: [['Yêu cầu', (r) => `<b>#${r.id}</b><br><span class="subtle">${admDate(r.created_at)}</span>`],
       ['Đơn', (r) => `<b>#${esc(r.order_id)}</b><br><span class="subtle">${esc(r.orders?.name || '')} · ${esc(r.phone)}</span>`],
       ['Nội dung', (r) => `<b>${esc(admRetLabel(r.reason))}</b> · <span class="badge badge--${r.resolution === 'remake' ? 'making' : 'new'}">Muốn ${r.resolution === 'remake' ? 'làm lại cả đơn' : 'hoàn tiền cả đơn'}</span><br>Cả đơn: ${(r.items || []).map((i) => `${esc(BY[i.id]?.name || i.name || i.id)} × ${i.qty}`).join(', ')}${r.refund_dest ? `<br><span class="subtle">Nhận hoàn qua: ${esc(admDestText({ dest_type: r.refund_dest.type, dest_bank_name: r.refund_dest.bank_name, dest_account: r.refund_dest.account, dest_name: r.refund_dest.name }))}</span>` : ''}${r.photos?.length ? `<br><button class="btn btn--sm" type="button" data-adm-act="photos" data-id="${r.id}">📷 Xem ${r.photos.length} ảnh</button>` : ''}${r.note ? `<br><span class="subtle">“${esc(r.note)}”</span>` : ''}${r.admin_note ? `<br><span class="subtle">Phản hồi: ${esc(r.admin_note)}</span>` : ''}`],
       ['Số tiền', (r) => r.replacement_order_id ? `Đơn làm lại<br><b>#${esc(r.replacement_order_id)}</b>` : r.approved_amount ? `<b>${money(r.approved_amount)}</b>` : r.requested_amount ? `Toàn bộ<br>${money(r.requested_amount)}` : '—', 'r'],
       ['Trạng thái', (r) => `<span class="badge badge--${ADM_RET[r.status][1]}">${ADM_RET[r.status][0]}</span>`]],
-    actions: (r) => r.status === 'REQUESTED' ? `<button class="btn btn--sm btn--dark" type="button" data-adm-act="remake" data-id="${r.id}">Làm lại cả đơn</button><button class="btn btn--sm btn--dark" type="button" data-adm-act="approve" data-id="${r.id}">Hoàn tiền cả đơn</button><button class="btn btn--sm" type="button" data-adm-act="reject" data-id="${r.id}">Từ chối</button>` : '',
+    actions: (r) => r.status === 'REQUESTED' ? `<button class="btn btn--sm btn--dark" type="button" data-adm-act="remake" data-id="${r.id}">Làm lại cả đơn</button><button class="btn btn--sm btn--dark" type="button" data-adm-act="approve" data-id="${r.id}">Duyệt hoàn tiền</button><button class="btn btn--sm" type="button" data-adm-act="reject" data-id="${r.id}">Từ chối</button>` : '',
     onAct: async (act, r) => {
       if (act === 'photos') return admRetPhotos(r);
       if (act === 'remake') {
@@ -133,12 +136,24 @@ const ADM = {
         if (v) return admRpc('admin_exchange_return', { p_id: r.id, p_note: v.note }, 'Đã tạo đơn làm lại món, xem ở mục Đơn hàng');
       }
       if (act === 'approve') {
-        // số tiền do database tự tính khi duyệt (order_refundable = đã trả − đã/đang hoàn), admin không nhập
-        const v = await admAsk({ title: `Hoàn tiền cả đơn #${r.order_id}`, body: `Hoàn <b>toàn bộ</b> số khách đã trả còn chưa hoàn${r.requested_amount ? `: <b>${money(r.requested_amount)}</b>` : ''} (tổng đơn ${money(r.orders?.total || 0)} · ${esc(PAY[r.orders?.pay]?.[0] || r.orders?.pay || '')}). Hệ thống tự tính lại lúc duyệt, không sửa số tiền được. Nhớ xem ảnh khách gửi trước khi duyệt.`, ok: 'Duyệt & tạo khoản hoàn',
-          fields: [['note', 'Ghi chú gửi khách (không bắt buộc)', 'text', '']] });
-        if (v) return admRpc('admin_decide_return', { p_id: r.id, p_approve: true, p_amount: 0, p_note: v.note }, ADM_SANDBOX.includes(r.orders?.pay)
-          ? 'Đã duyệt · Hoàn tiền thành công (mô phỏng): đơn trả bằng cổng thử nghiệm, tiền tự hoàn về nguồn. Khách đã nhận biên lai.'
-          : 'Đã duyệt, khoản hoàn tiền đang chờ ở mục Hoàn tiền');
+        // MỘT bước (supabase/duyet-hoan-tien.sql): duyệt + ghi nhận đã hoàn + gửi biên lai. Số tiền do database tự tính.
+        const sandbox = ADM_SANDBOX.includes(r.orders?.pay), d = r.refund_dest || null;
+        const toWallet = d?.type === 'wallet' || r.orders?.pay === 'wallet';
+        const v = toWallet
+          ? await admAsk({ title: `Duyệt hoàn tiền cả đơn #${r.order_id}`, body: `Khách chọn nhận vào <b>Số dư LaCa</b>: duyệt xong <b>${money(r.requested_amount || 0)}</b> vào số dư tài khoản của khách <b>ngay lập tức</b> (tiền thật, dùng trả đơn sau), khách nhận biên lai. Không cần chuyển khoản. Nhớ xem ảnh khách gửi trước khi duyệt.`, ok: 'Duyệt hoàn tiền',
+              fields: [['note', 'Ghi chú gửi khách (không bắt buộc)', 'text', '']] })
+          : sandbox
+          ? await admAsk({ title: `Duyệt hoàn tiền cả đơn #${r.order_id}`, body: `Đơn trả bằng <b>cổng thử nghiệm</b> (${esc(PAY[r.orders?.pay]?.[0] || r.orders?.pay || '')}): duyệt xong tiền <b>tự hoàn về nguồn thanh toán</b> (mô phỏng API hoàn tiền), khách nhận ngay biên lai "Mô phỏng". Số tiền: <b>${money(r.requested_amount || 0)}</b>. Nhớ xem ảnh khách gửi trước khi duyệt.`, ok: 'Duyệt hoàn tiền',
+              fields: [['note', 'Ghi chú gửi khách (không bắt buộc)', 'text', '']] })
+          : await admPayRefund({ title: `Duyệt hoàn tiền cả đơn #${r.order_id}`, orderId: r.order_id, amount: r.requested_amount || 0, ok: 'Duyệt hoàn tiền',
+              dest: d ? { dest_type: d.type, dest_bank: d.bank, dest_bank_name: d.bank_name, dest_account: d.account, dest_name: d.name } : { dest_type: r.orders?.pay === 'cod' ? 'cash' : null },
+              lead: 'Nhớ xem ảnh khách gửi trước khi duyệt. Bấm duyệt là hệ thống duyệt yêu cầu, ghi nhận đã hoàn và gửi biên lai cho khách cùng lúc.' });
+        if (v) return admRpc('admin_approve_refund', { p_id: r.id, p_ref: v.ref || null, p_note: v.note }, toWallet
+          ? 'Đã duyệt · Tiền đã vào Số dư LaCa của khách. Khách đã nhận biên lai.'
+          : sandbox
+          ? 'Đã duyệt · Hoàn tiền thành công (mô phỏng). Khách đã nhận biên lai.'
+          : 'Đã duyệt và hoàn tiền thành công. Khách đã nhận biên lai.');
+        return;
       }
       if (act === 'reject') {
         const v = await admAsk({ title: `Từ chối yêu cầu #${r.id}`, ok: 'Từ chối', fields: [['note', 'Lý do từ chối (khách sẽ thấy)', 'text', '', 1]] });
@@ -147,24 +162,22 @@ const ADM = {
     } },
   refunds: { title: 'Hoàn tiền', one: 'khoản hoàn', table: 'refunds', sql: 'olm-level2.sql', key: 'id', order: 'created_at', readOnly: 1,
     select: '*, orders(name, phone, total, pay)',
-    note: 'Khoản hoàn từ yêu cầu trả hàng đã duyệt, hoặc tự tạo khi đơn đã thanh toán online bị huỷ. Đơn trả bằng cổng thử nghiệm (SePay sandbox, MoMo test) được hoàn tự động về nguồn thanh toán (mô phỏng, mã SANDBOX-…). Đơn VietQR / COD: web không tự chuyển tiền, chuyển cho khách qua app ngân hàng / MoMo (hoặc tiền mặt) trước, rồi bấm "Đã hoàn tiền" và nhập mã giao dịch. Khách nhận biên lai hoàn tiền qua email và ở trang theo dõi đơn.',
+    note: 'Khoản hoàn từ yêu cầu trả hàng đã duyệt, hoặc tự tạo khi đơn đã thanh toán online bị huỷ. Đơn trả bằng cổng thử nghiệm (SePay sandbox, MoMo test) được hoàn tự động về nguồn thanh toán (mô phỏng, mã SANDBOX-…). Khoản hoàn về Số dư LaCa tự hoàn tất ngay (mã SODU-…). Đơn VietQR / COD: bấm "Hoàn tiền", quét mã VietQR điền sẵn bằng app ngân hàng của quán (hoặc trả tiền mặt), dán mã giao dịch và xác nhận. Khách nhận biên lai hoàn tiền qua email và ở trang theo dõi đơn.',
     cols: [['Khoản', (r) => `<b>#${r.id}</b><br><span class="subtle">${admDate(r.created_at)}</span>`],
       ['Đơn', (r) => `<b>#${esc(r.order_id)}</b><br><span class="subtle">${esc(r.orders?.name || '')} · ${esc(r.orders?.phone || '')}</span>`],
       ['Hoàn qua', (r) => `${esc(PAY[r.method]?.[1] || r.method)}${r.return_id ? `<br><span class="subtle">Yêu cầu #${r.return_id}</span>` : '<br><span class="subtle">Huỷ đơn đã thanh toán</span>'}`],
       ['Hoàn về', (r) => admDestCell(r)],
       ['Số tiền', (r) => `<b>${money(r.amount)}</b>`, 'r'],
       ['Trạng thái', (r) => `<span class="badge badge--${ADM_REFUND[r.status][1]}">${r.status === 'FAILED' ? 'Lỗi' : ADM_REFUND[r.status][0]}</span>${r.provider_ref ? `<br><span class="subtle">Mã: ${esc(r.provider_ref)}</span>` : ''}${r.note ? `<br><span class="subtle">${esc(r.note)}</span>` : ''}`]],
-    actions: (r) => r.status === 'COMPLETED' ? '' : `${r.dest_type === 'bank' && r.status === 'PENDING' ? `<button class="btn btn--sm btn--lime" type="button" data-adm-act="qr" data-id="${r.id}">Mã QR chuyển tiền</button>` : ''}<button class="btn btn--sm btn--dark" type="button" data-adm-act="done" data-id="${r.id}">Đã hoàn tiền</button>${r.status === 'PENDING' ? `<button class="btn btn--sm" type="button" data-adm-act="fail" data-id="${r.id}">Báo lỗi</button>` : ''}`,
+    actions: (r) => r.status === 'COMPLETED' ? '' : `<button class="btn btn--sm btn--dark" type="button" data-adm-act="done" data-id="${r.id}">Hoàn tiền</button>${r.status === 'PENDING' ? `<button class="btn btn--sm" type="button" data-adm-act="fail" data-id="${r.id}">Báo lỗi</button>` : ''}`,
     onAct: async (act, r) => {
-      if (act === 'qr') return admRefundQr(r);
       if (act === 'done') {
         if (!r.dest_type && r.method !== 'cod' && !confirm(`Khách chưa cung cấp nơi nhận tiền hoàn cho đơn #${r.order_id}. Bạn đã liên hệ và hoàn tiền cho khách rồi?`)) return;
-        // Hoàn qua chuyển khoản / MoMo / thẻ bắt buộc có mã giao dịch: mã này in trên biên lai gửi khách để đối chiếu với app ngân hàng.
-        // Database cũng kiểm lại (supabase/bien-lai-hoan-tien.sql). Đơn tiền mặt hoàn tại quầy nên không cần mã.
-        const cash = r.dest_type === 'cash' || (r.method === 'cod' && !r.dest_type);
-        const v = await admAsk({ title: `Xác nhận đã hoàn ${money(r.amount)}`, body: `Đơn #${r.order_id}. ${cash ? 'Hoàn tiền mặt tại quầy.' : `Chuyển tiền cho khách trước${r.dest_type ? ` tới <b>${esc(admDestText(r))}</b>` : ''}, rồi nhập mã giao dịch trên biên lai ngân hàng / MoMo.`} Khách sẽ nhận <b>biên lai hoàn tiền</b> qua email và ở trang theo dõi đơn. Điểm LACA tương ứng sẽ được trừ khỏi tài khoản khách.`, ok: 'Đã hoàn tiền',
-          fields: [['ref', cash ? 'Mã giao dịch / số phiếu chi (không bắt buộc)' : 'Mã giao dịch hoàn tiền (bắt buộc)', 'text', '', cash ? 0 : 1], ['note', 'Ghi chú', 'text', '']] });
-        if (v) return admRpc('admin_complete_refund', { p_refund_id: r.id, p_ok: true, p_ref: v.ref, p_note: v.note }, 'Đã ghi nhận hoàn tiền');
+        // một hộp thoại: mã VietQR chuyển tiền + ô mã giao dịch (database bắt buộc mã, trừ tiền mặt: bien-lai-hoan-tien.sql)
+        const v = await admPayRefund({ title: `Hoàn ${money(r.amount)} cho đơn #${r.order_id}`, orderId: r.order_id, amount: r.amount, ok: 'Xác nhận đã hoàn',
+          dest: r.dest_type ? r : { dest_type: r.method === 'cod' ? 'cash' : null } });
+        if (v) return admRpc('admin_complete_refund', { p_refund_id: r.id, p_ok: true, p_ref: v.ref, p_note: v.note }, 'Đã ghi nhận hoàn tiền, khách đã nhận biên lai');
+        return;
       }
       if (act === 'fail') {
         const v = await admAsk({ title: `Hoàn tiền #${r.id} bị lỗi`, ok: 'Ghi nhận lỗi', fields: [['note', 'Lỗi gì?', 'text', '', 1]] });
@@ -438,26 +451,61 @@ async function admTrack(o) {
 /* ---------- Nơi nhận tiền hoàn (supabase/tai-khoan-hoan-tien.sql) ----------
  * Khách tự khai (SePay không cho biết tài khoản người chuyển). Admin quét mã VietQR bằng app ngân hàng của quán để
  * chuyển đúng tài khoản, đúng số tiền; tên chủ tài khoản do khách khai nên đối chiếu với tên app ngân hàng hiện ra. */
-const admDestText = (r) => r.dest_type === 'cash' ? 'Tiền mặt tại cửa hàng' : r.dest_type === 'momo' ? `Ví MoMo ${r.dest_account}` : r.dest_type === 'bank' ? `${r.dest_bank_name} · ${r.dest_account} · ${r.dest_name}` : '';
+const admDestText = (r) => r.dest_type === 'wallet' ? 'Số dư LaCa' : r.dest_type === 'cash' ? 'Tiền mặt tại cửa hàng' : r.dest_type === 'momo' ? `Ví MoMo ${r.dest_account}` : r.dest_type === 'bank' ? `${r.dest_bank_name} · ${r.dest_account} · ${r.dest_name}` : '';
 // đơn trả bằng cổng thử nghiệm: hoàn tự động về nguồn (supabase/hoan-tien-sandbox.sql)
 const ADM_SANDBOX = ['sepay_sandbox', 'momo_sandbox', 'momo_card'];
-const admDestCell = (r) => /^SANDBOX-/i.test(r.provider_ref || '') || (!r.dest_type && ADM_SANDBOX.includes(r.orders?.pay)) ? '<b>Nguồn thanh toán gốc</b><br><span class="badge badge--new">Mô phỏng</span>'
+const admDestCell = (r) => r.dest_type === 'wallet' ? '<b>Số dư LaCa</b><br><span class="subtle">tự hoàn, vào tài khoản ngay</span>' : /^SANDBOX-/i.test(r.provider_ref || '') || (!r.dest_type && ADM_SANDBOX.includes(r.orders?.pay)) ? '<b>Nguồn thanh toán gốc</b><br><span class="badge badge--new">Mô phỏng</span>'
   : r.dest_type ? `<b>${esc(r.dest_type === 'bank' ? r.dest_bank_name : r.dest_type === 'momo' ? 'Ví MoMo' : 'Tiền mặt')}</b>${r.dest_account ? `<br><span style="font-family:Consolas,monospace">${esc(r.dest_account)}</span>` : ''}${r.dest_name ? `<br><span class="subtle">${esc(r.dest_name)}</span>` : ''}`
   : r.status === 'PENDING' && r.method !== 'cod' ? '<span class="adm-ship-find">Chờ khách cung cấp</span>' : '<span class="subtle">—</span>';
-function admRefundQr(r) {
-  const info = `LACA HOAN TIEN ${r.order_id}`.slice(0, 50);
-  const url = `https://img.vietqr.io/image/${encodeURIComponent(r.dest_bank)}-${encodeURIComponent(r.dest_account)}-compact2.png?amount=${r.amount}&addInfo=${encodeURIComponent(info)}&accountName=${encodeURIComponent(r.dest_name || '')}`;
-  document.querySelector('dialog.adm-qr')?.remove();
-  const d = document.createElement('dialog'); d.className = 'modal adm-dlg adm-qr'; d.setAttribute('aria-label', `Mã QR hoàn tiền đơn #${r.order_id}`);
-  d.innerHTML = `<div class="modal__head"><h2 class="h-block">Chuyển tiền hoàn · ${money(r.amount)}</h2><button class="iconbtn" type="button" data-x aria-label="Đóng">${ico('x')}</button></div>
-    <div class="modal__body"><div class="adm-qr__wrap"><img src="${esc(url)}" alt="Mã VietQR chuyển ${money(r.amount)} tới ${esc(r.dest_bank_name)} ${esc(r.dest_account)}" width="300" height="300">
-      <dl class="adm-qr__info"><dt>Ngân hàng</dt><dd>${esc(r.dest_bank_name)}</dd><dt>Số tài khoản</dt><dd>${esc(r.dest_account)}</dd><dt>Chủ tài khoản</dt><dd>${esc(r.dest_name)}</dd><dt>Số tiền</dt><dd><b>${money(r.amount)}</b></dd><dt>Nội dung</dt><dd>${esc(info)}</dd></dl></div>
-      <ol class="adm-qr__steps"><li>Mở app ngân hàng của quán, chọn <b>Quét QR</b> và quét mã này (số tiền, nội dung đã điền sẵn).</li><li>App hiện tên người nhận: <b>đối chiếu với "${esc(r.dest_name)}"</b>. Khác tên thì dừng lại, liên hệ khách.</li><li>Chuyển xong, bấm <b>"Đã hoàn tiền"</b> và nhập mã giao dịch trên biên lai.</li></ol></div>
-    <div class="adm-dlg__foot"><button class="btn" type="button" data-x>Đóng</button><button class="btn btn--dark" type="button" data-done>Đã chuyển, ghi nhận</button></div>`;
-  document.body.append(d);
-  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) d.close(); if (e.target.closest('[data-done]')) { d.close(); ADM.refunds.onAct('done', r); } });
-  d.addEventListener('close', () => d.remove());
-  d.showModal();
+// Số dư LaCa của một khách: số dư + 50 dòng sổ gần nhất, điều chỉnh tay (đền bù / sửa sai) bắt buộc lý do
+async function admWallet(r) {
+  const { data, error } = await cloud.sb.rpc('admin_wallet', { p_user: r.id });
+  if (error) { toast(error.message || 'Chưa tải được số dư (đã chạy supabase/so-du-laca.sql chưa?)'); return; }
+  const KIND = { refund: 'Hoàn tiền', pay: 'Thanh toán', adjust: 'Điều chỉnh' }, hist = data?.history || [];
+  const v = await admAsk({ title: `Số dư LaCa · ${r.name || r.email || ''}`, ok: 'Điều chỉnh số dư',
+    body: `Số dư hiện có: <b>${money(data?.balance || 0)}</b>.<br>${hist.length ? hist.slice(0, 12).map((x) => `${new Date(x.at).toLocaleDateString('vi-VN')} · ${KIND[x.kind] || x.kind}${x.order_id ? ` #${esc(x.order_id)}` : ''}: <b>${x.amount > 0 ? '+' : '−'}${money(Math.abs(x.amount))}</b>${x.note && x.kind === 'adjust' ? ` (${esc(x.note)})` : ''}`).join('<br>') : 'Chưa có giao dịch.'}<br><br>Muốn cộng / trừ tay thì nhập số tiền (âm để trừ) và lý do. Mỗi lần điều chỉnh là một dòng sổ mới, không sửa dòng cũ.`,
+    fields: [['amount', 'Số tiền (VD 20000 hoặc -20000)', 'text', ''], ['note', 'Lý do (khách sẽ thấy)', 'text', '']] });
+  if (!v || !v.amount) return;
+  const amt = Math.round(Number(String(v.amount).replace(/[.\s,đ]/g, '')));
+  if (!Number.isInteger(amt) || !amt) { toast('Số tiền chưa đúng.'); return; }
+  const res = await cloud.sb.rpc('admin_wallet_adjust', { p_user: r.id, p_amount: amt, p_note: v.note });
+  if (res.error) { toast(res.error.message); return; }
+  toast(`Đã điều chỉnh. Số dư mới: ${money(res.data?.balance || 0)}`);
+}
+// Hộp thoại hoàn tiền dùng chung (tab Trả hàng "Duyệt hoàn tiền" và tab Hoàn tiền): hiện sẵn mã VietQR tới tài khoản khách khai,
+// admin quét bằng app ngân hàng của quán, chuyển xong dán mã giao dịch. Trả về { ref, note } hoặc null khi huỷ.
+function admPayRefund({ title, orderId, amount, dest, ok, lead = '' }) {
+  const t = dest?.dest_type, cash = t === 'cash' || t === 'wallet', bank = t === 'bank' && dest.dest_bank && dest.dest_account;
+  const info = `LACA HOAN TIEN ${orderId}`.slice(0, 50);
+  const qr = bank ? `https://img.vietqr.io/image/${encodeURIComponent(dest.dest_bank)}-${encodeURIComponent(dest.dest_account)}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(info)}&accountName=${encodeURIComponent(dest.dest_name || '')}` : '';
+  const how = bank ? `<div class="adm-qr__wrap"><img src="${esc(qr)}" alt="Mã VietQR chuyển ${money(amount)} tới ${esc(dest.dest_bank_name)} ${esc(dest.dest_account)}" width="300" height="300">
+      <dl class="adm-qr__info"><dt>Ngân hàng</dt><dd>${esc(dest.dest_bank_name)}</dd><dt>Số tài khoản</dt><dd>${esc(dest.dest_account)}</dd><dt>Chủ tài khoản</dt><dd>${esc(dest.dest_name)}</dd><dt>Số tiền</dt><dd><b>${money(amount)}</b></dd><dt>Nội dung</dt><dd>${esc(info)}</dd></dl></div>
+      <ol class="adm-qr__steps"><li>Mở app ngân hàng của quán, <b>Quét QR</b> (số tiền, nội dung đã điền sẵn).</li><li>App hiện tên người nhận: <b>đối chiếu với "${esc(dest.dest_name)}"</b>, khác tên thì dừng lại, liên hệ khách.</li><li>Chuyển xong, dán <b>mã giao dịch</b> trên biên lai vào ô dưới.</li></ol>`
+    : t === 'momo' ? `<p>Chuyển <b>${money(amount)}</b> tới <b>ví MoMo ${esc(dest.dest_account)}</b>, nội dung <b>${esc(info)}</b>, rồi dán mã giao dịch MoMo vào ô dưới.</p>`
+    : t === 'wallet' ? `<p>Cộng <b>${money(amount)}</b> vào <b>Số dư LaCa</b> của khách. Không cần mã giao dịch.</p>`
+    : cash ? `<p>Hoàn <b>${money(amount)}</b> <b>tiền mặt tại quầy</b> khi khách mang mã đơn #${esc(orderId)} tới. Không cần mã giao dịch.</p>`
+    : `<p class="adm-ship-find">Khách chưa khai nơi nhận tiền. Liên hệ khách (số điện thoại ở cột Đơn), chuyển ${money(amount)} rồi dán mã giao dịch.</p>`;
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog'); d.className = 'modal adm-dlg adm-qr'; d.setAttribute('aria-label', title);
+    d.innerHTML = `<form method="dialog" novalidate><div class="modal__head"><h2 class="h-block">${esc(title)}</h2><button class="iconbtn" type="button" data-x aria-label="Đóng">${ico('x')}</button></div>
+      <div class="modal__body adm-fields">${lead ? `<p class="muted" style="margin-top:0">${lead}</p>` : ''}${how}
+        <div class="field"><label for="pr-ref">${cash ? 'Số phiếu chi (không bắt buộc)' : 'Mã giao dịch hoàn tiền (bắt buộc)'}</label><input class="input" id="pr-ref" name="ref" autocomplete="off" ${cash ? '' : 'required'} placeholder="${cash ? '' : 'VD: FT26352123456'}"></div>
+        <div class="field"><label for="pr-note">Ghi chú gửi khách (không bắt buộc)</label><input class="input" id="pr-note" name="note"></div>
+        <p class="subtle" style="margin:0">Khách nhận <b>biên lai hoàn tiền</b> qua email và ở trang theo dõi đơn; điểm LACA tương ứng được trừ.</p></div>
+      <div class="adm-dlg__foot"><span class="ferr" role="alert"></span><button class="btn" type="button" data-x>Huỷ</button><button class="btn btn--dark" type="submit">${esc(ok)}</button></div></form>`;
+    document.body.append(d);
+    const done = (v) => { d.close(); d.remove(); resolve(v); };
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) done(null); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); done(null); });
+    d.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ref = d.querySelector('#pr-ref').value.trim();
+      if (!cash && !ref) { d.querySelector('.ferr').textContent = 'Chuyển tiền xong, dán mã giao dịch trên biên lai rồi mới xác nhận.'; d.querySelector('#pr-ref').focus(); return; }
+      if (/^SANDBOX-/i.test(ref)) { d.querySelector('.ferr').textContent = 'Mã SANDBOX- chỉ dành cho hoàn tiền mô phỏng tự động.'; return; }
+      done({ ref, note: d.querySelector('#pr-note').value.trim() });
+    });
+    d.showModal(); d.querySelector('#pr-ref').focus();
+  });
 }
 // Ảnh món lỗi khách gửi: bucket riêng tư return-photos, chỉ admin đọc được; tạo link xem có hạn 10 phút
 async function admRetPhotos(r) {

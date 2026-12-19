@@ -121,3 +121,8 @@
 .paytrust a, .paytrust__mini a { font-weight: 700; color: inherit; }
 .paytrust__mini { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 13px; }
 .paytrust__mini .ico { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+
+/* Số dư LaCa (js/checkout.js · walletCard) */
+.paylogo--wallet { background: var(--lime, #C9DD2A); color: var(--ink); }
+.rcard--off { opacity: .55; cursor: not-allowed; }
+.rcard--off .rcard__desc b { color: inherit; }
