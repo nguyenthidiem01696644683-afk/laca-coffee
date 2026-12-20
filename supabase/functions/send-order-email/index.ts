@@ -5,6 +5,8 @@
 // qua pg_net, kèm header x-hook-secret = app_config.email_hook_secret (mã bí mật chỉ nằm trong database, function đọc bằng service role).
 // Mỗi lần chạy: nhận tối đa 20 email (email_claim, khoá SKIP LOCKED nên không gửi trùng), dựng nội dung từ đơn hàng, gửi,
 // ghi SENT / FAILED. Email lỗi được pg_cron gọi lại mỗi 5 phút, tối đa 3 lần.
+// Email cho ADMIN (kind = "admin_digest", supabase/email-admin.sql): note là danh sách id thông báo chưa đọc,
+// function gom thành một email "Có N việc cần xử lý" gửi tới email đăng nhập của admin.
 //
 // Deploy:  npx supabase functions deploy send-order-email --no-verify-jwt --project-ref olokivnwaldbubjzvzau
 // Secrets (cách 1 – Gmail):
@@ -136,6 +138,40 @@ ${line("Thanh toán", esc(PAY[o.pay] || o.pay))}${line("Nhận hàng", `${esc(SH
 }
 
 type Mail = { subject: string; html: string; text: string };
+
+// ----- Email cho admin: gom các thông báo chưa đọc thành một email -----
+type Notif = { id: number; order_id: string | null; kind: string; title: string; body: string | null; created_at: string };
+const ADMIN_KIND: Record<string, [string, string, string]> = { // [biểu tượng, nhóm việc, tab trang admin]
+  "admin:new_order": ["🧾", "Đơn mới", "orders"], "admin:cancel": ["❌", "Khách huỷ đơn", "orders"],
+  "admin:return": ["⚠️", "Khách báo lỗi món", "returns"], "admin:refund": ["💸", "Hoàn tiền", "refunds"],
+  "ship:failed": ["❗", "Giao không thành công", "orders"], "ship:released": ["↩️", "Tài xế trả đơn", "orders"],
+};
+export function buildAdminEmail(job: Job, list: Notif[]): Mail {
+  const k = (n: Notif) => ADMIN_KIND[n.kind] ?? ["🔔", "Thông báo", "orders"];
+  const url = (n: Notif) => `${SITE_URL}/admin.html#admin-${k(n)[2]}`;
+  const count: Record<string, number> = {};
+  list.forEach((n) => { count[k(n)[1]] = (count[k(n)[1]] || 0) + 1; });
+  const sum = Object.entries(count).map(([g, c]) => `${c} ${g.toLowerCase()}`).join(", ");
+  const subject = list.length === 1 ? `[LaCa] ${list[0].title}` : `[LaCa] ${list.length} việc cần xử lý: ${sum}`;
+  const rows = list.map((n) => `<tr><td style="padding:10px 0;border-bottom:1px solid #eadfcb;width:30px;font-size:20px;vertical-align:top">${k(n)[0]}</td>
+<td style="padding:10px 0;border-bottom:1px solid #eadfcb"><span style="font-size:12px;color:#6a625e">${esc(k(n)[1])} · ${esc(vnTime(n.created_at))}</span><br>
+<a href="${url(n)}" style="color:#221a17;font-weight:700;text-decoration:none">${esc(n.title)}</a>${n.body ? `<br><span style="color:#6a625e;font-size:13px">${esc(n.body)}</span>` : ""}</td></tr>`).join("");
+  const html = `<!doctype html><html lang="vi"><body style="margin:0;background:#f4efe3;font-family:Arial,Helvetica,sans-serif;color:#221a17">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4efe3;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fffdf7;border:2px solid #221a17;border-radius:16px;overflow:hidden">
+<tr><td style="background:#221a17;color:#d7f75b;padding:16px 24px;font-size:20px;font-weight:800">LaCa Coffee · Quản trị</td></tr>
+<tr><td style="padding:24px">
+<p style="margin:0 0 4px;color:#6a625e">Chào ${esc(job.to_name || "bạn")},</p>
+<h1 style="margin:0 0 8px;font-size:22px">Có ${list.length} việc đang chờ bạn xử lý</h1>
+<p style="margin:0 0 12px">${esc(sum.charAt(0).toUpperCase() + sum.slice(1))}.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:14px">${rows}</table>
+<p style="margin:18px 0 0"><a href="${SITE_URL}/admin.html#admin-orders" style="display:inline-block;background:#d7f75b;color:#221a17;border:2px solid #221a17;border-radius:10px;padding:10px 18px;font-weight:700;text-decoration:none">Mở trang quản trị</a></p>
+<p style="margin:20px 0 0;font-size:12px;color:#6a625e">Email tự động gửi cho tài khoản quản trị khi có việc chưa xem trên trang admin quá 2 phút. Việc bạn đã bấm "Đã xem" sẽ không gửi email.</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = `Có ${list.length} việc đang chờ bạn xử lý (${sum}).\n\n${list.map((n) => `- [${k(n)[1]}] ${n.title}${n.body ? ` — ${n.body}` : ""} (${vnTime(n.created_at)})\n  ${url(n)}`).join("\n")}\n\nMở trang quản trị: ${SITE_URL}/admin.html#admin-orders`;
+  return { subject, html, text };
+}
+
 // Gmail qua Apps Script: script chạy bằng tài khoản Gmail của chủ quán, gửi bằng MailApp (tài khoản thường ~100 người nhận / ngày)
 async function sendGmail(job: Job, mail: Mail): Promise<string | null> {
   const r = await fetch(GMAIL_RELAY_URL, { // Apps Script trả 302 sang googleusercontent, fetch tự theo
@@ -152,7 +188,7 @@ async function sendBrevo(job: Job, mail: Mail): Promise<string | null> {
     method: "POST",
     headers: { "api-key": BREVO_API_KEY, "Content-Type": "application/json", accept: "application/json" },
     body: JSON.stringify({ sender: { name: EMAIL_FROM_NAME, email: EMAIL_FROM }, to: [{ email: job.to_email, name: job.to_name || undefined }],
-      subject: mail.subject, htmlContent: mail.html, textContent: mail.text, tags: ["order", job.kind] }),
+      subject: mail.subject, htmlContent: mail.html, textContent: mail.text, tags: [job.kind === "admin_digest" ? "admin" : "order", job.kind] }),
   });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Brevo ${r.status}: ${body?.message || body?.code || "lỗi"}`);
@@ -187,9 +223,16 @@ Deno.serve(async (req) => {
   if (error) { console.error("send-order-email: email_claim", error.message); return json({ error: error.message }, 500); }
   const out = { sent: 0, failed: 0, skipped: 0 };
   for (const job of (jobs ?? []) as Job[]) {
-    const { data: o } = await admin.from("orders").select("*").eq("id", job.order_id).maybeSingle();
-    if (!o) { await admin.from("email_outbox").update({ status: "SKIPPED", last_error: "Không còn đơn" }).eq("id", job.id); out.skipped++; continue; }
-    const mail = buildEmail(job, o, job.kind === "refund" ? await refundFor(admin, job) : null);
+    let mail: Mail | null = null;
+    if (job.kind === "admin_digest") { // email cho admin: note = "12,13,15" (id thông báo)
+      const ids = String(job.note ?? "").split(",").map(Number).filter((n) => n > 0);
+      const { data: ns } = ids.length ? await admin.from("notifications").select("id, order_id, kind, title, body, created_at").in("id", ids).order("id") : { data: [] };
+      if (ns?.length) mail = buildAdminEmail(job, ns as Notif[]);
+    } else {
+      const { data: o } = await admin.from("orders").select("*").eq("id", job.order_id).maybeSingle();
+      if (o) mail = buildEmail(job, o, job.kind === "refund" ? await refundFor(admin, job) : null);
+    }
+    if (!mail) { await admin.from("email_outbox").update({ status: "SKIPPED", last_error: job.kind === "admin_digest" ? "Không còn thông báo" : "Không còn đơn" }).eq("id", job.id); out.skipped++; continue; }
     try {
       const providerId = useGmail ? await sendGmail(job, mail) : await sendBrevo(job, mail);
       await admin.from("email_outbox").update({ status: "SENT", sent_at: new Date().toISOString(), provider_id: providerId, last_error: null }).eq("id", job.id);
