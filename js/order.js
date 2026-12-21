@@ -230,7 +230,7 @@ const RETDATA = {}; // dữ liệu hoàn tiền mới nhất của từng đơn 
 const REFUND_STATUS = { PENDING: ['Đang xử lý', 'making'], COMPLETED: ['Đã hoàn', 'done'], FAILED: ['Hoàn tiền lỗi, cửa hàng sẽ liên hệ', 'cancel'] };
 const retLabel = (k) => (RET_REASONS.find((r) => r[0] === k) || [, k])[1];
 const canAskReturn = (o) => !!cloud.sb && o.synced && !String(o.id).startsWith('LACA-99') && ['done', 'completed', 'cancel'].includes(o.status);
-const returnPanel = (o) => canAskReturn(o) ? `<section class="panel stack" id="ret-box" data-ret="${esc(o.id)}" aria-labelledby="ret-h" style="margin-top:var(--space-5)"><h2 class="h-block" id="ret-h">Báo lỗi đơn: hoàn tiền hoặc làm lại</h2><p class="muted" data-ret-body>Đang tải…</p></section>` : '';
+const returnPanel = (o) => canAskReturn(o) ? `<section class="panel stack" id="ret-box" data-ret="${esc(o.id)}" aria-labelledby="ret-h" style="margin-top:var(--space-5)"><h2 class="h-block" id="ret-h">Báo lỗi đơn: hoàn tiền</h2><p class="muted" data-ret-body>Đang tải…</p></section>` : '';
 
 // dòng "Hoàn về …" của một khoản hoàn; chưa có nơi nhận thì mời khách khai
 // đơn trả bằng cổng thử nghiệm (SePay sandbox, MoMo test): hoàn tự động về nguồn, mô phỏng API hoàn tiền (supabase/hoan-tien-sandbox.sql)
@@ -266,7 +266,7 @@ async function loadReturns(o) {
   RCPT[o.id] = { o, done };
   const rcpts = done.length ? `<div class="rcpt-list"><b>Biên lai hoàn tiền</b>${done.map((f) => `<div class="srow"><span>${rcptNo(f.id)} · ${money(f.amount)}${f.completed_at ? ` · ${rcptTime(f.completed_at)}` : ''}</span><button class="btn btn--sm" type="button" data-rcpt="${esc(o.id)}" data-rcpt-id="${f.id}">Xem biên lai</button></div>`).join('')}</div>` : '';
   body.outerHTML = `<div data-ret-body class="stack" style="gap:6px">${rows.join('') || '<p class="muted" style="margin:0">Đơn này chưa có yêu cầu hoàn tiền nào.</p>'}${rcpts}
-    ${canAsk ? `<p class="subtle" style="margin:0">Đơn có vấn đề? Báo LaCa trong 24 giờ sau khi nhận, kèm ảnh món lỗi, để được <b>hoàn tiền cả đơn</b> hoặc <b>làm lại cả đơn</b>.</p><button class="btn btn--dark" type="button" data-ret-open="${esc(o.id)}" style="justify-self:start">Báo lỗi đơn</button>` : ''}</div>`;
+    ${canAsk ? `<p class="subtle" style="margin:0">Đơn có vấn đề? Báo LaCa trong 24 giờ sau khi nhận, kèm ảnh món lỗi, để được <b>hoàn tiền cả đơn</b>.</p><button class="btn btn--dark" type="button" data-ret-open="${esc(o.id)}" style="justify-self:start">Báo lỗi đơn</button>` : ''}</div>`;
 }
 
 /* ---------- Biên lai hoàn tiền (supabase/bien-lai-hoan-tien.sql) ---------- */
@@ -397,7 +397,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-de
 
 /* ---------- Báo lỗi đơn: xử lý CẢ ĐƠN + bắt buộc ảnh (supabase/hoan-ca-don.sql) ----------
  * Không cho chọn từng món: hoàn theo giá 1 món bỏ qua giảm giá của đơn và dễ bị hoàn trùng. Khách chọn hoàn tiền
- * CẢ ĐƠN (số tiền do máy chủ tính = số đã trả còn chưa hoàn) hoặc làm lại CẢ ĐƠN, kèm 1–3 ảnh món lỗi. */
+ * CẢ ĐƠN (số tiền do máy chủ tính = số đã trả còn chưa hoàn), kèm 1–3 ảnh món lỗi. Không còn lựa chọn "làm lại món". */
 const RET_MAX_PHOTOS = 3;
 let retPhotos = []; // [{ file, url }]
 // thu nhỏ ảnh trước khi tải lên (cạnh dài ≤ 1280px, JPEG) để nhanh và nhẹ kho lưu trữ
@@ -416,6 +416,7 @@ function retPhotoGrid(dlg) {
 function openReturn(id) {
   const o = S.orders.find((x) => x.id === id); if (!o) return;
   const refundable = RETDATA[o.id]?.refundable ?? o.total, paid = o.paymentStatus === 'PAID' || o.paymentStatus === 'PARTIALLY_REFUNDED' || o.pay === 'cod';
+  const canRefund = paid && refundable > 0;
   let dlg = $('#ret-dlg');
   if (!dlg) {
     dlg = document.createElement('dialog'); dlg.id = 'ret-dlg'; dlg.className = 'drawer oedit-dlg'; dlg.setAttribute('aria-labelledby', 'ret-dlg-h'); document.body.append(dlg);
@@ -442,26 +443,24 @@ function openReturn(id) {
     <div class="drawer__scroll oedit-dlg__body">
       <span class="sticker" style="justify-self:start">Đơn #${esc(o.id)}</span>
       <h2 id="ret-dlg-h" class="h-block">Đơn hàng có vấn đề?</h2>
-      <p class="muted" style="font-size:14px">LaCa xử lý <b>cả đơn</b>: hoàn lại toàn bộ số tiền bạn đã trả, hoặc pha và giao lại toàn bộ đơn miễn phí. Cần ít nhất 1 ảnh món bị lỗi để cửa hàng xác minh.</p>
+      <p class="muted" style="font-size:14px">LaCa xử lý <b>cả đơn</b>: hoàn lại toàn bộ số tiền bạn đã trả. Cần ít nhất 1 ảnh món bị lỗi để cửa hàng xác minh.</p>
       <div class="ret-sum"><b>Các món trong đơn</b>${o.lines.map((l) => `<span>${esc(BY[l.id]?.name || l.name || l.id)} × ${l.qty}${BY[l.id] ? ` · <small>${esc(optText(BY[l.id], l.o).join(' • '))}</small>` : ''}</span>`).join('')}</div>
       <fieldset class="oedit-dlg__opts"><legend class="h-block" style="font-size:15px">Lý do</legend>${RET_REASONS.map(([v, t, d]) => `<label class="oedit-dlg__opt"><input type="radio" name="ret-r" value="${v}"><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</fieldset>
-      <fieldset class="oedit-dlg__opts"><legend class="h-block" style="font-size:15px">Bạn muốn LaCa xử lý thế nào?</legend>
-        <label class="oedit-dlg__opt"><input type="radio" name="ret-want" value="remake" checked><span><b>Làm lại cả đơn</b><small>LaCa pha lại toàn bộ đơn và giao tới bạn, miễn phí</small></span></label>
-        <label class="oedit-dlg__opt"><input type="radio" name="ret-want" value="refund"${paid && refundable > 0 ? '' : ' disabled'}><span><b>Hoàn tiền cả đơn · ${money(refundable)}</b><small>${paid && refundable > 0 ? 'Hoàn toàn bộ số tiền bạn đã trả (gồm phí giao hàng), về phương thức bạn đã thanh toán; đơn tiền mặt hoàn tại cửa hàng' : 'Đơn chưa thanh toán hoặc đã được hoàn đủ'}</small></span></label></fieldset>
-      <div data-dest-wrap hidden>${isSandboxPay(o) ? '<p class="dest-sim">Đơn trả bằng cổng <b>thử nghiệm</b>: khi LaCa duyệt, tiền tự hoàn về <b>nguồn thanh toán gốc</b> (mô phỏng API hoàn tiền của cổng, không phát sinh tiền thật). Bạn không cần khai tài khoản.</p>' : destForm(o)}</div>
+      <div class="ret-sum"><b>Hoàn tiền cả đơn · ${money(refundable)}</b><span>${canRefund ? 'Hoàn toàn bộ số tiền bạn đã trả (gồm phí giao hàng) về nơi bạn chọn bên dưới' : 'Đơn chưa thanh toán hoặc đã được hoàn đủ, không còn số tiền để hoàn'}</span></div>
+      <div data-dest-wrap${canRefund ? '' : ' hidden'}>${isSandboxPay(o) ? '<p class="dest-sim">Đơn trả bằng cổng <b>thử nghiệm</b>: khi LaCa duyệt, tiền tự hoàn về <b>nguồn thanh toán gốc</b> (mô phỏng API hoàn tiền của cổng, không phát sinh tiền thật). Bạn không cần khai tài khoản.</p>' : destForm(o)}</div>
       <div class="field"><span style="font-size:13px;font-weight:600">Ảnh món bị lỗi <small class="subtle">(bắt buộc, 1–${RET_MAX_PHOTOS} ảnh)</small></span><div class="ret-phs" data-ret-photos></div></div>
       <label class="field"><span style="font-size:13px;font-weight:600">Mô tả thêm <small class="subtle">(giúp LaCa xử lý nhanh hơn)</small></span><textarea id="ret-note" rows="3" maxlength="500" placeholder="VD: ly Cà Phê Muối bị đổ gần nửa khi nhận"></textarea></label>
       <p class="ferr oedit-dlg__err" role="alert"></p>
     </div>
-    <div class="drawer__foot oedit-dlg__foot"><button class="btn" type="button" data-ret-close>Để sau</button><button class="btn btn--go" type="button" data-ret-send><span>Gửi yêu cầu</span></button></div>`;
+    <div class="drawer__foot oedit-dlg__foot"><button class="btn" type="button" data-ret-close>Để sau</button><button class="btn btn--go" type="button" data-ret-send${canRefund ? '' : ' disabled'}><span>Gửi yêu cầu</span></button></div>`;
   retPhotoGrid(dlg);
-  if (!dlg.dataset.wired) { destWire(dlg); dlg.addEventListener('change', (e) => { if (e.target.name === 'ret-want') $('[data-dest-wrap]', dlg).hidden = e.target.value !== 'refund'; }); dlg.dataset.wired = '1'; }
+  if (!dlg.dataset.wired) { destWire(dlg); dlg.dataset.wired = '1'; }
   dlg.showModal(); $('input[name=ret-r]', dlg).focus();
 }
 
 async function sendReturn(dlg) {
   const o = S.orders.find((x) => x.id === dlg.dataset.order), err = $('.oedit-dlg__err', dlg), btn = $('[data-ret-send]', dlg);
-  const reason = $('input[name=ret-r]:checked', dlg)?.value, note = $('#ret-note', dlg).value.trim(), want = $('input[name=ret-want]:checked', dlg)?.value || 'remake';
+  const reason = $('input[name=ret-r]:checked', dlg)?.value, note = $('#ret-note', dlg).value.trim(), want = 'refund'; // chỉ còn hoàn tiền cả đơn
   if (!reason) { err.textContent = 'Chọn lý do để LaCa xử lý đúng.'; return; }
   if (reason === 'other' && note.length < 5) { err.textContent = 'Ghi rõ vấn đề ở phần mô tả nhé.'; $('#ret-note', dlg).focus(); return; }
   let dest = null;
