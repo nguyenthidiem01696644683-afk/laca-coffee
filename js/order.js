@@ -135,7 +135,7 @@ function trackHTML(o) {
 }
 // DELIVERED → COMPLETED: khách xác nhận đã nhận đủ món (RPC confirm_received)
 const receiveBox = (o) => o.status === 'done' && o.synced && cloud.sb ? `<div class="oedit oedit--recv"><div class="oedit__txt"><b>Đã nhận đủ món?</b><span>Bấm xác nhận để hoàn tất đơn. Món có vấn đề thì báo lỗi ở mục bên dưới trước nhé, sau khi xác nhận sẽ không báo lỗi được nữa. LaCa tự hoàn tất đơn sau 24 giờ.</span></div><button class="btn btn--go" type="button" data-recv="${esc(o.id)}"><span>Đã nhận món</span></button></div>` : '';
-const orderNotes = (o) => `${o.status === 'delivery_failed' ? `<p class="oedit-gone">Giao đơn chưa thành công${o.deliveryNote ? `: ${esc(o.deliveryNote)}` : ''}. LaCa sẽ gọi cho bạn để hẹn giao lại.</p>` : ''}${o.exchangeOf ? `<p class="refund-note">Đơn này là đơn <b>làm lại món miễn phí</b> cho đơn <a href="#track-${esc(o.exchangeOf)}">#${esc(o.exchangeOf)}</a>.</p>` : ''}`;
+const orderNotes = (o) => `${o.status === 'delivery_failed' ? `<p class="oedit-gone">Giao đơn chưa thành công${o.deliveryNote ? `: ${esc(o.deliveryNote)}` : ''}. LaCa sẽ gọi cho bạn để hẹn giao lại.</p>` : ''}`;
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-recv]'); if (!b) return;
   const o = S.orders.find((x) => x.id === b.dataset.recv); if (!o) return;
@@ -221,11 +221,11 @@ const RET_REASONS = [
   ['missing', 'Thiếu món', 'Đơn thiếu ly hoặc thiếu topping'],
   ['quality', 'Món không đạt chất lượng', 'Vị lạ, nhạt, sai size, đá tan hết…'],
   ['spilled', 'Đổ / vỡ khi giao', 'Ly bị đổ, móp hoặc rò rỉ'],
-  ['late', 'Giao quá trễ', 'Món tới muộn hơn nhiều so với dự kiến'],
+  ['late', 'Giao quá trễ', 'Món tới muộn hơn 30 phút so với dự kiến'],
   ['other', 'Lý do khác', 'Ghi rõ ở phần ghi chú'],
 ];
-const RET_STATUS = { REQUESTED: ['Chờ cửa hàng xem xét', 'new'], APPROVED: ['Đã duyệt, đang hoàn tiền', 'making'], REJECTED: ['Không được duyệt', 'cancel'], REFUNDED: ['Đã hoàn tiền', 'done'], EXCHANGED: ['Đang làm lại món', 'done'] };
-const RET_WANT = { refund: 'Hoàn tiền cả đơn', remake: 'Làm lại cả đơn' };
+const RET_STATUS = { REQUESTED: ['Chờ cửa hàng xem xét', 'new'], APPROVED: ['Đã duyệt, đang hoàn tiền', 'making'], REJECTED: ['Không được duyệt', 'cancel'], REFUNDED: ['Đã hoàn tiền', 'done'], EXCHANGED: ['Đã xử lý', 'done'] };
+const RET_WANT = { refund: 'Hoàn tiền cả đơn' };
 const RETDATA = {}; // dữ liệu hoàn tiền mới nhất của từng đơn (số tiền còn hoàn được)
 const REFUND_STATUS = { PENDING: ['Đang xử lý', 'making'], COMPLETED: ['Đã hoàn', 'done'], FAILED: ['Hoàn tiền lỗi, cửa hàng sẽ liên hệ', 'cancel'] };
 const retLabel = (k) => (RET_REASONS.find((r) => r[0] === k) || [, k])[1];
@@ -248,17 +248,16 @@ async function loadReturns(o) {
   catch (err) { console.warn('[returns] load', err); body.textContent = 'Chưa tải được thông tin hoàn tiền (cửa hàng cần chạy supabase/olm-level2.sql).'; return; }
   RETDATA[o.id] = data;
   const returns = data?.returns || [], refunds = (data?.refunds || []).filter((f) => !f.return_id); // khoản hoàn do huỷ đơn
-  // mỗi đơn chỉ được xử lý 1 lần: đang chờ / đã hoàn / đã làm lại thì không gửi nữa (bị từ chối thì gửi lại được) — supabase/hoan-ca-don.sql
+  // mỗi đơn chỉ được xử lý 1 lần: đang chờ / đã hoàn thì không gửi nữa (bị từ chối thì gửi lại được) — supabase/hoan-ca-don.sql
   const open = returns.some((r) => ['REQUESTED', 'APPROVED', 'REFUNDED', 'EXCHANGED'].includes(r.status));
   const rows = [
     ...refunds.map((f) => `<div class="stack" style="gap:4px"><div class="srow"><span>Hoàn ${money(f.amount)} do đơn bị huỷ</span><span class="badge badge--${REFUND_STATUS[f.status][1]}">${REFUND_STATUS[f.status][0]}</span></div>${destRow(o, f)}</div>`),
     ...returns.map((r) => `<div class="stack" style="gap:4px;padding:10px 0;border-top:1px dashed rgba(34,26,23,.2)">
-      <div class="srow"><b>Yêu cầu #${r.id} · ${esc(retLabel(r.reason))}${r.resolution ? ` · muốn ${RET_WANT[r.resolution].toLowerCase()}` : ''}</b><span class="badge badge--${RET_STATUS[r.status][1]}">${RET_STATUS[r.status][0]}</span></div>
+      <div class="srow"><b>Yêu cầu #${r.id} · ${esc(retLabel(r.reason))} · muốn ${RET_WANT.refund.toLowerCase()}</b><span class="badge badge--${RET_STATUS[r.status][1]}">${RET_STATUS[r.status][0]}</span></div>
       <span class="subtle">Cả đơn: ${(r.items || []).map((i) => `${esc(BY[i.id]?.name || i.name || i.id)} × ${i.qty}`).join(', ')}${r.photo_count ? ` · 📷 ${r.photo_count} ảnh` : ''} · gửi lúc ${new Date(r.created_at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</span>
       ${r.note ? `<span>Ghi chú của bạn: “${esc(r.note)}”</span>` : ''}
       ${r.approved_amount ? `<span>Số tiền hoàn: <b>${money(r.approved_amount)}</b>${(r.refunds || []).map((f) => ` · ${REFUND_STATUS[f.status][0]}`).join('')}</span>` : ''}
       ${(data?.refunds || []).filter((f) => f.return_id === r.id).map((f) => destRow(o, f)).join('') || (r.refund_dest && r.status === 'REQUESTED' ? `<span>Nhận tiền hoàn qua: <b>${esc(destText(r.refund_dest))}</b></span>` : '')}
-      ${r.replacement_order_id ? `<span>Đơn làm lại miễn phí: <a href="#track-${esc(r.replacement_order_id)}"><b>#${esc(r.replacement_order_id)}</b></a> · ${esc((STATUS[r.replacement_status] || ['đang xử lý'])[0])}</span>` : ''}
       ${r.admin_note ? `<span>Phản hồi của LaCa: “${esc(r.admin_note)}”</span>` : ''}</div>`),
   ];
   const canAsk = o.status === 'done' && !open;

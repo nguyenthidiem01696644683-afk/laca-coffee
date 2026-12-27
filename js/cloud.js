@@ -247,7 +247,7 @@ const cloud = {
     if (!this.sb || !this.uid) return;
     try {
       const since = new Date(Date.now() - 7 * 864e5); since.setHours(0, 0, 0, 0);
-      const { data, error } = await this.sb.from('orders').select('id, created_at, items, total, status, phone').gte('created_at', since.toISOString()).order('created_at', { ascending: false });
+      const { data, error } = await this.sb.from('orders').select('id, created_at, items, total, status, phone, payment_status, refunds(amount, status)').gte('created_at', since.toISOString()).order('created_at', { ascending: false });
       if (error) throw error;
       this.adminOrders = data; if (cur === 'admin' && !admTab) renderAdmin(); // only the overview uses these
     } catch (err) { console.warn('[cloud] loadAdmin', err); }

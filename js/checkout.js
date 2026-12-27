@@ -87,7 +87,7 @@ function renderCheckout() {
           <div class="review-block"><header><b>Người nhận</b><button class="linkbtn linkbtn--ink" type="button" data-step="1">Thay đổi</button></header><span>${esc(i.name)}${i.phone ? ' · ' + esc(i.phone) : ''}</span><span class="muted">${esc(addrText())}</span></div>
           <div class="review-block"><header><b>${pk ? 'Nhận hàng' : 'Giao hàng'}</b><button class="linkbtn linkbtn--ink" type="button" data-step="2">Thay đổi</button></header><span>${SHIP[S.ship].name} · ${tb ? 'Bàn ' + esc(tb.no) : i.when === 'later' ? 'Hẹn ' + esc(i.slot) : pk ? 'Lấy sớm nhất' : 'Giao ngay'}</span>${i.note ? `<span class="muted">Ghi chú: ${esc(i.note)}</span>` : ''}</div>
           <div class="review-block"><header><b>Thanh toán</b><button class="linkbtn linkbtn--ink" type="button" data-step="3">Thay đổi</button></header><span>${PAY[S.pay][0]}${S.pay === 'card' && i.card ? ` · •••• ${esc(i.card.slice(-4))}` : ''}</span></div>${S.gift?.on ? `<div class="review-block"><header><b>Thiệp viết tay 20/10</b><a class="linkbtn linkbtn--ink" href="#deals">Sửa</a></header><span>Gửi ${esc(S.gift.to || 'người bạn thương')}: “${esc(S.gift.msg)}”</span></div>` : ''}
-          <p class="paytrust__mini">${ico('check')}Món pha sai hoặc có vấn đề? Báo trong 24 giờ để được <b>làm lại</b> hoặc <b>hoàn tiền</b> · <a href="#chinh-sach-doi-tra">Chính sách đổi trả</a></p>
+          <p class="paytrust__mini">${ico('check')}Món pha sai hoặc có vấn đề? Báo trong 24 giờ để được <b>hoàn tiền cả đơn</b> · <a href="#chinh-sach-doi-tra">Chính sách đổi trả</a></p>
           <label class="consent"><input type="checkbox" id="f-consent" name="consent"><span>Tôi đồng ý với <a href="#chinh-sach-dieu-khoan">Điều khoản sử dụng</a> và <a href="#chinh-sach-giao-nhan">Chính sách giao nhận</a> của LaCa Coffee.</span></label>
           <span class="ferr" data-err="consent"></span>
           <div class="cstep__nav"><button class="btn" type="button" data-back>${ico('arrow-left')}Quay lại</button><button class="btn btn--go desk" type="button" data-place><span>Đặt hàng · ${money(t.total)}</span></button></div>
@@ -104,7 +104,7 @@ function trustHTML() {
   return `<div class="paytrust" role="group" aria-label="Thanh toán an toàn">
     <div class="paytrust__gates"><span class="paytrust__label">Thanh toán qua</span>${gates.map(([n, c]) => `<span class="paylogo paylogo--${c} paylogo--wide">${n}</span>`).join('')}</div>
     <p>${ico('lock')}<span>Thông tin thẻ và ví được nhập trên trang của SePay / MoMo. LaCa không nhận và không lưu số thẻ; tiền chỉ được ghi nhận khi cổng thanh toán xác nhận có chữ ký.</span></p>
-    <p>${ico('check')}<span><b>Đổi trả:</b> món pha sai hoặc có vấn đề, báo trong 24 giờ để được làm lại miễn phí hoặc hoàn tiền. <a href="#chinh-sach-doi-tra">Xem chính sách</a></span></p>
+    <p>${ico('check')}<span><b>Đổi trả:</b> món pha sai hoặc có vấn đề, báo trong 24 giờ để được hoàn tiền cả đơn. <a href="#chinh-sach-doi-tra">Xem chính sách</a></span></p>
   </div>`;
 }
 const ONE = matchMedia('(min-width: 1024px)'); // desktop: whole checkout on one page; phones keep 4 short steps
