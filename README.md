@@ -191,6 +191,8 @@ Lỗi thường gặp:
 17. `supabase/duyet-hoan-tien.sql` (chạy **sau** bước 16): nút **Duyệt hoàn tiền** ở tab Trả hàng làm trong **một bước**: duyệt yêu cầu + ghi nhận đã hoàn + gửi biên lai (hàm `admin_approve_refund`). Đơn cổng thử nghiệm: tự hoàn về nguồn (mô phỏng). Đơn tiền thật: hộp thoại hiện sẵn mã VietQR tới tài khoản khách khai, admin quét để chuyển rồi dán mã giao dịch (thiếu mã thì không duyệt gì). Đơn COD hoàn tiền mặt không cần mã. Tab Hoàn tiền gộp "Mã QR chuyển tiền" + "Đã hoàn tiền" thành một nút **Hoàn tiền**. Sau khi chạy 2 file SQL: `firebase deploy --only hosting`.
 18. `supabase/so-du-laca.sql` (chạy **sau** bước 17): **Số dư LaCa** (tín dụng cửa hàng, không phải ví điện tử: chỉ dùng mua hàng tại LaCa, không rút tiền mặt). Bảng `wallets` + sổ cái `wallet_ledger` (chỉ thêm dòng, không sửa / xoá; số dư = tổng sổ, không bao giờ âm). Khách có tài khoản chọn nhận tiền hoàn vào **"Số dư LaCa · nhận ngay"** → admin bấm **Duyệt hoàn tiền** là tiền vào số dư ngay, có biên lai (mã `SODU-…`). Ở trang thanh toán có lựa chọn thứ 6 **Số dư LaCa**: máy chủ khoá dòng ví, đủ tiền mới trừ, đơn **PAID ngay**; đơn trả bằng số dư bị huỷ / hoàn thì tiền tự về lại số dư. Trang tài khoản có mục **Số dư LaCa** (số dư + lịch sử); admin xem / điều chỉnh tay ở tab **Khách hàng → Số dư** (bắt buộc lý do). Sau khi chạy SQL: `firebase deploy --only hosting`, `npx supabase functions deploy create-sepay-payment --project-ref <project>` (không thêm `--no-verify-jwt`, function này bật Verify JWT) và deploy lại `send-order-email --no-verify-jwt`.
 19. `supabase/email-admin.sql` (chạy **sau** bước 18): **email cho admin** khi có việc cần xử lý mà admin không mở trang quản trị. Mỗi phút pg_cron gom các thông báo quan trọng **chưa đọc quá 2 phút** (đơn mới, khách huỷ, báo lỗi món, khoản hoàn tiền, giao không thành công, tài xế trả đơn) thành **một email "Có N việc cần xử lý"** gửi tới email đăng nhập của từng tài khoản admin, qua cùng hàng đợi `email_outbox` và Gmail / Brevo như email khách. Việc đã bấm "Đã xem" trên trang admin thì không gửi. Chống spam: mỗi admin tối đa 1 email / 10 phút, cả quán tối đa 40 email admin / ngày. Tắt / chỉnh trong bảng `app_config` (các khoá `admin_email_*`). Sau khi chạy SQL: deploy lại `npx supabase functions deploy send-order-email --no-verify-jwt --project-ref <project>`. Thử ngay: `select public.admin_email_digest();`.
+20. `supabase/telegram-admin.sql` (chạy **sau** bước 19): **báo admin qua bot Telegram**, gần như tức thì, kể cả khi không mở trang admin. Trước khi chạy: tạo bot bằng @BotFather, lưu `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` (nhiều người: các id cách nhau bằng dấu phẩy, hoặc id nhóm Telegram) vào **Supabase Secrets** (không đưa token vào code / Git). Mỗi thông báo admin (đơn mới, khách huỷ, báo lỗi đơn, hoàn tiền, tài xế nhận / lấy hàng / đã giao / giao không thành công / trả đơn) được đưa vào hàng đợi `telegram_outbox` (nhiều admin cùng một việc chỉ 1 tin), database gọi Edge Function `notify-telegram` qua pg_net, function gửi tin kèm nút "Mở trang quản trị"; lỗi thì thử lại mỗi 5 phút, tối đa 3 lần. Deploy: `npx supabase functions deploy notify-telegram --no-verify-jwt --project-ref <project>`. Thử: chạy câu `insert into public.telegram_outbox …` ở cuối file SQL. Tắt / chọn loại việc: các khoá `telegram_*` trong `app_config`.
+21. `supabase/chat-support.sql` (chạy **sau** bước 20): **chăm sóc khách hàng: AI chatbox + live chat + trả lời qua Telegram + tab "Hỗ trợ khách" trong admin**. Hướng dẫn đầy đủ ở mục [Chăm sóc khách hàng (bước 21)](#chăm-sóc-khách-hàng-bước-21) cuối file.
 
 ### 5 phương thức thanh toán (theo OLM)
 | Phương thức | `orders.pay` | Cách xác nhận thanh toán |
@@ -264,3 +266,78 @@ Không đưa `SUPABASE_SERVICE_ROLE_KEY` hay bất kỳ secret nào ở trên v�
   3. `npx supabase functions deploy send-order-email --no-verify-jwt --project-ref olokivnwaldbubjzvzau`
   4. Chạy `supabase/giu-cho-va-email.sql` (tự bật `pg_net`, tạo mã bí mật trong bảng `app_config`). Nhật ký gửi xem ở bảng `email_outbox`.
 
+## Chăm sóc khách hàng (bước 21)
+
+Chatbox nổi góc dưới bên phải mọi trang khách. **Trợ lý AI (Google Gemini)** trả lời trước bằng dữ liệu thật của LaCa; khi cần, hội thoại **chuyển cho nhân viên**. Nhân viên trả lời ở tab **Hỗ trợ khách** trong trang admin hoặc **ngay trong Telegram**. Mọi tin nằm trên Supabase; Telegram chỉ là kênh nhận và trả lời.
+
+### File của bước 21
+| File | Vai trò |
+|---|---|
+| `supabase/chat-support.sql` | Bảng `conversations`, `messages`, `chatbot_knowledge` (kiến thức mẫu), `admin_assignments`, `telegram_processed_updates`, `telegram_message_map`; RLS; realtime; hàm `chat_*` (cho Edge Function) và `admin_chat_*` (cho admin) |
+| `supabase/functions/chat/index.ts` | Edge Function: cửa duy nhất để khách đọc/gửi tin, gọi AI, chuyển nhân viên, báo Telegram, chống spam |
+| `supabase/functions/telegram-webhook/index.ts` | Edge Function: nhận tin nhân viên gửi cho bot, ghi vào `messages` |
+| `supabase/functions/_shared/ai.ts` | Module AI tách riêng (Gemini; đổi sang OpenAI bằng Secret `AI_PROVIDER=openai`) |
+| `supabase/functions/_shared/telegram.ts` | Gửi tin Telegram + ghi nhớ tin nào thuộc hội thoại nào |
+| `js/chat.js`, `css/chat.css` | Chatbox khách (gắn vào 11 trang khách bằng 1 dòng `<script src="js/chat.js">`) |
+| `js/admin-chat.js`, `css/admin-chat.css` | Tab **Hỗ trợ khách** + mục **Kiến thức AI** trong `admin.html` (không sửa `admin.js`) |
+
+### Luồng hoạt động
+1. Khách mở chatbox (không cần đăng nhập). Tin đầu tiên tạo hội thoại; khách vãng lai nhận **mã bí mật** lưu ở trình duyệt (database chỉ lưu bản băm SHA-256), khách đăng nhập thì hội thoại gắn `user_id`. Tải lại trang hoặc quay lại sau vẫn thấy lịch sử; chat trước rồi đăng nhập thì hội thoại tự gắn vào tài khoản.
+2. Mỗi tin khách: function `chat` lưu tin → kiểm tra câu cần nhân viên (gặp nhân viên, khiếu nại, món lỗi / đổ vỡ / giao sai, hoàn tiền, sự cố thanh toán) → nếu không thì gọi AI với **menu và giá đọc trực tiếp từ bảng `products`**, kiến thức trong `chatbot_knowledge`, và **đơn của chính khách** (chỉ khi đã đăng nhập).
+3. AI tự thấy không đủ dữ liệu, AI lỗi, hoặc chưa có API key → **chuyển nhân viên**: hội thoại `waiting_admin`, tắt AI, báo khách, gửi tin Telegram, hiện cam ở tab Hỗ trợ khách.
+4. Nhân viên trả lời (admin hoặc Telegram) → hội thoại `human_active`, **AI không trả lời xen vào**. Bấm "Hoàn tất" (hoặc `/xong` trong Telegram) để bật lại AI.
+5. Realtime: trang admin nghe `postgres_changes` theo RLS; chatbox khách nghe kênh broadcast riêng của hội thoại (chỉ báo "có tin mới", không chứa nội dung) rồi gọi function lấy tin. Mất kết nối thì tự tải lại khi có mạng / quay lại tab; khung chat đang mở còn kiểm tra mỗi 15 giây.
+
+**Chống trả lời trùng:** hàm `chat_post_ai` khoá dòng hội thoại, chỉ ghi câu trả lời AI khi hội thoại vẫn ở chế độ AI và khách chưa gửi tin mới hơn; `chat_handoff` chỉ báo Telegram một lần.
+**Bảo mật:** khách không đọc/ghi thẳng bảng chat; function tự tìm hội thoại theo JWT hoặc mã bí mật (không tin `conversation_id` từ trình duyệt). Giới hạn 6 tin/phút, 60 tin/giờ mỗi hội thoại, 8 hội thoại khách vãng lai mới/giờ mỗi IP, tối đa 1000 ký tự/tin. Lỗi kỹ thuật không hiện cho khách.
+
+### Biến môi trường (Supabase → Edge Functions → Secrets)
+| Secret | Bắt buộc | Ghi chú |
+|---|---|---|
+| `GEMINI_API_KEY` | Có (để AI chạy) | Lấy ở aistudio.google.com → Get API key. Chưa có thì mọi câu hỏi chuyển nhân viên |
+| `GEMINI_MODEL` | Không | Mặc định `gemini-3.8-flash`. Báo lỗi model thì đặt tên model đang có trong AI Studio |
+| `AI_PROVIDER`, `OPENAI_API_KEY`, `OPENAI_MODEL` | Không | Chỉ khi đổi sang OpenAI |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Đã có (bước 20) | Dùng chung bot thông báo đơn |
+| `TELEGRAM_ADMIN_IDS` | Có | Telegram **user ID** được phép trả lời khách, nhiều người: `111,222` |
+| `TELEGRAM_WEBHOOK_SECRET` | Có | Chuỗi ngẫu nhiên tự đặt (chữ, số, `_`, `-`), dùng lại khi gọi `setWebhook` |
+| `SITE_URL` | Không | Mặc định `https://laca---coffee.web.app` (nút "Mở tab Hỗ trợ khách" trong Telegram) |
+
+Không đưa các giá trị này vào code, Git, slide hay tin nhắn chat.
+
+### Cài đặt
+1. **SQL:** SQL Editor → dán `supabase/chat-support.sql` → Run.
+2. **Gemini:** aistudio.google.com → đăng nhập Google → **Get API key** → **Create API key** → dán vào Secret `GEMINI_API_KEY`.
+3. **Deploy 2 function** (thư mục `_shared` tự được đóng gói kèm):
+   ```
+   npx supabase functions deploy chat --no-verify-jwt --project-ref olokivnwaldbubjzvzau
+   npx supabase functions deploy telegram-webhook --no-verify-jwt --project-ref olokivnwaldbubjzvzau
+   ```
+4. **Telegram user ID:** mở chat riêng với bot, gõ `/start` (sau bước 6 bot sẽ trả lời kèm user ID). Trước khi bật webhook có thể xem ID ở trường `"from":{"id": …}` trong `https://api.telegram.org/bot<TOKEN>/getUpdates` (mở trên trình duyệt của bạn, không gửi link này cho ai). Chat riêng thì chat id = user id. Lưu vào Secret `TELEGRAM_ADMIN_IDS`.
+5. **Mã bí mật webhook:** tạo chuỗi ngẫu nhiên, ví dụ chạy `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`, lưu vào Secret `TELEGRAM_WEBHOOK_SECRET`.
+6. **Bật webhook** (gõ trên máy của bạn, thay `<TOKEN>` và `<SECRET>`):
+   ```
+   curl "https://api.telegram.org/bot<TOKEN>/setWebhook" -d "url=https://olokivnwaldbubjzvzau.supabase.co/functions/v1/telegram-webhook" -d "secret_token=<SECRET>" -d "allowed_updates=[\"message\"]"
+   ```
+   Kiểm tra: `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` phải có `url` đúng và không có `last_error_message`. Bật webhook rồi thì `getUpdates` không dùng được nữa (bình thường).
+7. **Realtime cho khách:** chatbox dùng kênh broadcast công khai có tên ngẫu nhiên. Nếu dự án tắt truy cập công khai cho Realtime (Realtime → Settings), chat vẫn chạy nhưng tin mới chỉ cập nhật mỗi 15 giây.
+8. `firebase deploy --only hosting` → mở web, Ctrl + F5.
+
+### Nhân viên trả lời trong Telegram
+- **Reply** vào tin bot báo (🙋 khách cần hỗ trợ / 💬 tin khách) rồi gõ nội dung → khách nhận ngay.
+- `/tl <mã> nội dung` · `/xong <mã>` (hoàn tất, bật lại AI) · `/dong <mã>` (đóng hẳn) · `/ai <mã>` (trả cho AI). Mã là 8 ký tự sau `#` trong tin báo; khi Reply thì không cần mã.
+- Người không có trong `TELEGRAM_ADMIN_IDS` bị từ chối; Telegram gửi lại cùng một update cũng không lưu trùng.
+
+### Kiểm thử nhanh (đối chiếu tiêu chí nghiệm thu)
+| # | Làm gì | Kết quả đúng |
+|---|---|---|
+| 1–2 | Tab ẩn danh, mở chatbox, hỏi "Cà phê muối giá bao nhiêu?" | Không cần đăng nhập; dòng mới trong bảng `messages` |
+| 3–4 | Hỏi giá, hỏi món tạm hết, hỏi "đơn của tôi tới đâu rồi" khi chưa đăng nhập | Giá đúng bảng `products`; món hết báo tạm hết; không bịa trạng thái đơn |
+| 5–6 | Gõ "cho mình gặp nhân viên" | Khách thấy thông báo chuyển; Telegram nhận 🙋 kèm mã; tab Hỗ trợ khách hiện "Chờ NV" |
+| 7 | Reply tin 🙋 trong Telegram | Tin hiện ở chatbox khách và tab admin, ghi "qua Telegram" |
+| 8–9 | Trả lời ở tab admin, khách nhắn tiếp | Khách nhận ngay; AI không chen vào |
+| 10–11 | Tải lại trang; mở tab ẩn danh khác | Trang cũ còn lịch sử; tab khác không thấy hội thoại |
+| 12 | Nhờ người khác Reply tin bot | Bot từ chối, không có tin nào tới khách |
+| 13 | Xoá tạm `GEMINI_API_KEY` rồi nhắn | Tin vẫn lưu, hội thoại chuyển nhân viên |
+| 14 | Đặt hàng, xem đơn, admin các tab cũ | Hoạt động như trước |
+
+**Phần chạy ngay sau khi làm các bước trên:** chatbox, lưu tin, live chat với admin, chuyển nhân viên, phân quyền. **Phần cần bạn cấu hình:** `GEMINI_API_KEY` (AI), `TELEGRAM_ADMIN_IDS` + `TELEGRAM_WEBHOOK_SECRET` + `setWebhook` (trả lời qua Telegram).

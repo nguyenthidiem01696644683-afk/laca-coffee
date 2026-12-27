@@ -1,0 +1,99 @@
+/* LaCa Support · chatbox (js/chat.js). Màu, font theo hệ street-pop của web (css/base.css), viết tường minh để giữ đọc tốt cả khi bật chế độ tối. */
+.lchat {
+  --c-ink: #221A17; --c-brown: #351E16; --c-card: #FEF8EE; --c-bg: #FAF6EA; --c-lime: #B7D920; --c-lime-2: #E0F57C;
+  --c-blue: #40B4E7; --c-orange: #F26321; --c-muted: #6A625E; --c-plate: #EDE6D8;
+  --c-display: var(--font-display, "Paytone One", "Arial Rounded MT Bold", sans-serif);
+  position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); z-index: 60;
+  font: 400 14px/1.5 "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; color: var(--c-ink);
+}
+.lchat svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lchat [hidden] { display: none !important; }
+
+/* nút nổi */
+.lchat__fab { position: relative; display: grid; place-items: center; width: 60px; height: 60px; margin-left: auto; padding: 0; border: 2px solid var(--c-ink); border-radius: 50%;
+  background: var(--c-lime); color: var(--c-ink); box-shadow: 4px 4px 0 var(--c-ink); cursor: pointer; transition: transform .15s ease-out, box-shadow .15s ease-out; }
+.lchat__fab:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--c-ink); }
+.lchat__fab:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c-ink); }
+.lchat__fab svg { width: 28px; height: 28px; }
+.lchat__fab-close { display: none; }
+.lchat.is-open .lchat__fab-ico { display: none; } .lchat.is-open .lchat__fab-close { display: grid; }
+.lchat__badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border: 2px solid var(--c-ink); border-radius: 999px;
+  background: var(--c-orange); color: #fff; font: 700 11px/18px "Be Vietnam Pro", sans-serif; }
+.lchat__hint { position: absolute; right: 72px; top: 50%; translate: 0 -50%; padding: 6px 12px; border: 2px solid var(--c-ink); border-radius: 8px; background: #fff;
+  font: 400 13px/1.2 var(--c-display); white-space: nowrap; box-shadow: 3px 3px 0 var(--c-ink); rotate: -3deg; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.lchat.is-ready:not(.is-open) .lchat__fab:hover .lchat__hint { opacity: 1; }
+.lchat.is-ready .lchat__fab { animation: lchat-pop .6s cubic-bezier(.3, 1.6, .5, 1) 1; }
+@keyframes lchat-pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+
+/* khung chat */
+.lchat__panel { position: absolute; right: 0; bottom: 76px; display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(600px, calc(100vh - 120px));
+  border: 2px solid var(--c-ink); border-radius: 16px; background: var(--c-card); box-shadow: 6px 6px 0 var(--c-ink); overflow: hidden; animation: lchat-in .22s ease-out; }
+@keyframes lchat-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.lchat__head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; background: var(--c-brown); color: #FAF5F0; }
+.lchat__avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 2px solid var(--c-ink); border-radius: 50%; background: var(--c-lime); color: var(--c-ink); }
+.lchat__title { flex: 1; min-width: 0; display: grid; }
+.lchat__title b { font: 400 18px/1.1 var(--c-display); letter-spacing: .01em; }
+.lchat__status { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: #D8CFC9; }
+.lchat__status span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lchat__status i { flex: none; }
+.lchat__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-lime); box-shadow: 0 0 0 3px rgba(183, 217, 32, .25); }
+.lchat__status[data-k="wait"] i { background: var(--c-orange); box-shadow: 0 0 0 3px rgba(242, 99, 33, .25); animation: lchat-blink 1.2s infinite; }
+.lchat__status[data-k="human"] i { background: var(--c-blue); box-shadow: 0 0 0 3px rgba(64, 180, 231, .25); }
+@keyframes lchat-blink { 50% { opacity: .35; } }
+.lchat__human { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 32px; padding: 0 10px; border: 1.5px solid #FAF5F0; border-radius: 999px; background: transparent; color: inherit;
+  font: 600 12px/1 "Be Vietnam Pro", sans-serif; cursor: pointer; }
+.lchat__human svg { width: 15px; height: 15px; }
+.lchat__human:hover { background: #FAF5F0; color: var(--c-brown); }
+.lchat__x { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.lchat__x:hover { background: rgba(255, 255, 255, .12); }
+.lchat__conn { padding: 6px 12px; background: #FFF1D6; border-bottom: 1.5px solid var(--c-ink); font-size: 12px; text-align: center; }
+.lchat__conn[data-k="offline"] { background: #FFD9D0; }
+
+.lchat__body { flex: 1; overflow-y: auto; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain;
+  background: radial-gradient(rgba(53, 30, 22, .06) 1.2px, transparent 1.6px) 0 0 / 16px 16px, var(--c-bg); }
+.lchat__msg { display: grid; gap: 3px; max-width: 84%; }
+.lchat__msg time { font-size: 11px; color: var(--c-muted); }
+.lchat__who { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--c-muted); }
+.lchat__tag { padding: 1px 6px; border: 1.5px solid var(--c-ink); border-radius: 4px; font: 400 10px/1.4 var(--c-display); letter-spacing: .03em; color: var(--c-ink); text-transform: uppercase; }
+.lchat__tag--ai { background: var(--c-lime); }
+.lchat__tag--staff { background: var(--c-blue); }
+.lchat__bubble { padding: 9px 12px; border: 1.5px solid var(--c-ink); border-radius: 14px 14px 14px 4px; background: #fff; overflow-wrap: anywhere; }
+.lchat__msg--admin .lchat__bubble { background: var(--c-lime-2); }
+.lchat__msg--customer { margin-left: auto; justify-items: end; }
+.lchat__msg--customer .lchat__bubble { border-color: var(--c-brown); border-radius: 14px 14px 4px 14px; background: var(--c-brown); color: #FAF5F0; }
+.lchat__msg.is-pending { opacity: .65; }
+.lchat__sys { align-self: center; max-width: 92%; text-align: center; }
+.lchat__sys span { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--c-plate); font-size: 12px; color: #4A3F3A; }
+.lchat__typing .lchat__bubble { display: inline-flex; gap: 4px; padding: 12px 14px; }
+.lchat__typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-muted); animation: lchat-dot 1s infinite ease-in-out; }
+.lchat__typing i:nth-child(2) { animation-delay: .15s; } .lchat__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes lchat-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-4px); opacity: 1; } }
+.lchat__err { align-self: center; padding: 6px 12px; border: 1.5px solid #B4231A; border-radius: 8px; background: #FFE9E4; color: #8A1B12; font-size: 12px; }
+.lchat__name { display: grid; gap: 6px; padding: 10px; border: 1.5px dashed var(--c-ink); border-radius: 12px; background: #fff; font-size: 12px; }
+.lchat__name div { display: flex; gap: 6px; }
+.lchat__name input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1.5px solid var(--c-ink); border-radius: 8px; font: inherit; }
+.lchat__name button { height: 34px; padding: 0 14px; border: 1.5px solid var(--c-ink); border-radius: 8px; background: var(--c-lime); font: 600 12px/1 "Be Vietnam Pro", sans-serif; cursor: pointer; }
+
+.lchat__chips { display: flex; gap: 6px; padding: 8px 12px 0; overflow-x: auto; scrollbar-width: none; background: var(--c-bg); }
+.lchat__chips button { flex: none; height: 30px; padding: 0 12px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: #fff; color: var(--c-ink); font: 600 12px/1 "Be Vietnam Pro", sans-serif; cursor: pointer; }
+.lchat__chips button:hover { background: var(--c-lime-2); }
+.lchat__form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; background: var(--c-bg); border-top: 1.5px solid var(--c-ink); }
+.lchat__input { flex: 1; min-height: 40px; max-height: 112px; padding: 9px 12px; border: 1.5px solid var(--c-ink); border-radius: 12px; background: #fff; color: var(--c-ink); font: inherit; resize: none; }
+.lchat__input:focus-visible { outline: 3px solid var(--c-lime); outline-offset: 1px; }
+.lchat__send { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--c-ink); border-radius: 50%; background: var(--c-lime); color: var(--c-ink); cursor: pointer; box-shadow: 2px 2px 0 var(--c-ink); }
+.lchat__form.is-busy .lchat__send { opacity: .5; pointer-events: none; }
+.lchat__note { margin: 0; padding: 0 12px 8px; background: var(--c-bg); font-size: 10.5px; line-height: 1.4; color: var(--c-muted); text-align: center; }
+.lchat :focus-visible { outline: 3px solid var(--c-lime); outline-offset: 2px; }
+
+/* điện thoại: khung chat toàn màn hình; nâng nút khi có thanh tổng tiền ở đáy */
+@media (max-width: 720px) {
+  .lchat { right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  .lchat.lchat--lift { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); }
+  .lchat__fab { width: 54px; height: 54px; }
+  .lchat.is-open .lchat__fab { display: none; }
+  .lchat__panel { position: fixed; inset: 0; width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top, 0px); }
+  .lchat__human span { display: none; }
+  .lchat__human { width: 34px; padding: 0; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .lchat *, .lchat.is-ready .lchat__fab { animation: none !important; transition: none !important; } }
+@media print { .lchat { display: none; } }
