@@ -9,12 +9,90 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
 <link rel="preload" as="image" href="img/hero-matcha.webp">
+<link rel="stylesheet" href="css/loader.css">
+<script>try{document.documentElement.classList.add(sessionStorage.getItem('laca-loaded')?'no-loader':'is-loading')}catch(e){document.documentElement.classList.add('is-loading')}</script>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/dark.css">
 </head>
 <body>
+<div class="loader ld-s1" id="loader" role="status" aria-live="polite" aria-label="Đang tải LaCa Coffee">
+  <svg class="loader__art" viewBox="0 0 800 880" aria-hidden="true">
+    <defs>
+      <pattern id="ld-stripe" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="11" height="24" fill="#ABCF37"/></pattern>
+      <clipPath id="ld-bar-clip"><rect id="ld-fill" x="174" y="770" width="0" height="38" rx="19"/></clipPath>
+    </defs>
+
+    <!-- mặt trời buổi sáng: mọc dần theo progress, tia nắng xoay -->
+    <g id="ld-sun" transform="translate(0 80)">
+      <g class="ld-rays"><polygon class="ln" points="400.0,182.0 431.2,243.1 483.4,198.6 488.9,267.0 554.1,245.9 533.0,311.1 601.4,316.6 556.9,368.8 618.0,400.0 556.9,431.2 601.4,483.4 533.0,488.9 554.1,554.1 488.9,533.0 483.4,601.4 431.2,556.9 400.0,618.0 368.8,556.9 316.6,601.4 311.1,533.0 245.9,554.1 267.0,488.9 198.6,483.4 243.1,431.2 182.0,400.0 243.1,368.8 198.6,316.6 267.0,311.1 245.9,245.9 311.1,267.0 316.6,198.6 368.8,243.1" style="fill:var(--ld-lime-slab)"/></g>
+      <circle class="ink-fill" cx="408" cy="408" r="128"/>
+      <circle class="ln" cx="400" cy="400" r="128" style="fill:var(--ld-orange)"/>
+      <path class="ld-sun-shine" d="M330 352 A90 90 0 0 1 392 312"/>
+    </g>
+
+    <!-- tiêu đề + nhãn dán -->
+    <g class="ld-title">
+      <text class="ld-head ld-head--shadow" x="406" y="112" text-anchor="middle">CHÀO BUỔI SÁNG!</text>
+      <text class="ld-head" x="400" y="106" text-anchor="middle">CHÀO BUỔI SÁNG!</text>
+    </g>
+    <g class="ld-sticker" transform="rotate(-3 400 160)">
+      <rect class="ink-fill" x="236" y="140" width="336" height="40" rx="6"/>
+      <rect class="ln" x="232" y="136" width="336" height="40" rx="6" style="fill:var(--ld-lime);stroke-width:3"/>
+      <text class="ld-sticker__t notranslate" x="400" y="163" text-anchor="middle">LY CÀ PHÊ ĐẦU NGÀY ĐANG TỚI</text>
+    </g>
+
+    <g transform="translate(270 250) scale(1)"><path class="ld-spark ln" style="animation-delay:0s" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z"/></g><g transform="translate(548 236) scale(0.8)"><path class="ld-spark ln" style="animation-delay:0.5s" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z"/></g><g transform="translate(672 430) scale(1.1)"><path class="ld-spark ln" style="animation-delay:0.9s" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z"/></g><g transform="translate(128 440) scale(0.9)"><path class="ld-spark ln" style="animation-delay:0.3s" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z"/></g>
+    <g transform="translate(180 330) rotate(-20)"><g class="ld-bean" style="--dx:-140px;--dy:-120px;animation-delay:0s"><ellipse class="ink-fill" cx="3" cy="3" rx="17" ry="12"/><ellipse class="bean-body ln" cx="0" cy="0" rx="17" ry="12"/><path class="bean-crease" d="M-12 2 Q0 -6 12 2"/></g></g><g transform="translate(622 300) rotate(25)"><g class="ld-bean" style="--dx:140px;--dy:-140px;animation-delay:0.4s"><ellipse class="ink-fill" cx="3" cy="3" rx="17" ry="12"/><ellipse class="bean-body ln" cx="0" cy="0" rx="17" ry="12"/><path class="bean-crease" d="M-12 2 Q0 -6 12 2"/></g></g><g transform="translate(150 560) rotate(40)"><g class="ld-bean" style="--dx:-160px;--dy:40px;animation-delay:0.8s"><ellipse class="ink-fill" cx="3" cy="3" rx="17" ry="12"/><ellipse class="bean-body ln" cx="0" cy="0" rx="17" ry="12"/><path class="bean-crease" d="M-12 2 Q0 -6 12 2"/></g></g><g transform="translate(655 565) rotate(-30)"><g class="ld-bean" style="--dx:160px;--dy:30px;animation-delay:0.2s"><ellipse class="ink-fill" cx="3" cy="3" rx="17" ry="12"/><ellipse class="bean-body ln" cx="0" cy="0" rx="17" ry="12"/><path class="bean-crease" d="M-12 2 Q0 -6 12 2"/></g></g><g transform="translate(250 690) rotate(10)"><g class="ld-bean" style="--dx:-90px;--dy:120px;animation-delay:0.6s"><ellipse class="ink-fill" cx="3" cy="3" rx="17" ry="12"/><ellipse class="bean-body ln" cx="0" cy="0" rx="17" ry="12"/><path class="bean-crease" d="M-12 2 Q0 -6 12 2"/></g></g><g transform="translate(560 700) rotate(-15)"><g class="ld-bean" style="--dx:100px;--dy:120px;animation-delay:1s"><ellipse class="ink-fill" cx="3" cy="3" rx="17" ry="12"/><ellipse class="bean-body ln" cx="0" cy="0" rx="17" ry="12"/><path class="bean-crease" d="M-12 2 Q0 -6 12 2"/></g></g>
+
+    <!-- zzz khi còn buồn ngủ -->
+    <g class="ld-zzz"><text x="512" y="372">z</text><text x="540" y="336" font-size="40">z</text><text x="574" y="294" font-size="52">Z</text></g>
+
+    <!-- bóng dưới ly -->
+    <ellipse class="ld-shadow" cx="400" cy="676" rx="118" ry="14"/>
+    <!-- ly cà phê LaCa có mặt: ngủ gật → tỉnh → hăng hái → mắt sao -->
+    <g class="ld-cup-wrap"><g class="ld-cup">
+      <path class="ink-fill" d="M308 428 L508 428 L486 648 Q484 660 472 660 H344 Q332 660 330 648 Z"/>
+      <path class="ln" d="M448 392 L482 300" style="stroke-width:20"/>
+      <path d="M448 392 L482 300" stroke="#E0F57C" stroke-width="12" stroke-linecap="round"/>
+      <path d="M452 380 L458 364 M462 352 L468 336 M472 324 L477 312" stroke="#F26321" stroke-width="5" stroke-linecap="round"/>
+      <path class="ln" d="M300 420 L500 420 L478 640 Q476 652 464 652 H336 Q324 652 322 640 Z" style="fill:var(--ld-card)"/>
+      <path class="ln" d="M296 420 Q298 378 400 370 Q502 378 504 420 Z" style="fill:var(--ld-card)"/>
+      <rect class="ln" x="284" y="408" width="232" height="24" rx="12" style="fill:var(--ld-card)"/>
+      <path class="ln" d="M311 538 L489 538 L483 602 L317 602 Z" style="fill:var(--ld-brown)"/>
+      <text class="ld-cup__logo notranslate" x="400" y="584" text-anchor="middle">LaCa</text>
+      <!-- má hồng -->
+      <ellipse class="ld-blush" cx="338" cy="504" rx="16" ry="9"/><ellipse class="ld-blush" cx="462" cy="504" rx="16" ry="9"/>
+      <!-- 1: ngủ gật -->
+      <g class="ld-face ld-f1"><path class="ln nf" d="M344 478 Q358 488 372 478 M428 478 Q442 488 456 478"/><path class="ln nf" d="M392 508 Q400 512 408 508"/></g>
+      <!-- 2: tỉnh dậy -->
+      <g class="ld-face ld-f2"><circle class="pd" cx="358" cy="478" r="9"/><circle class="pd" cx="442" cy="478" r="9"/><circle cx="361" cy="475" r="3" fill="#fff"/><circle cx="445" cy="475" r="3" fill="#fff"/><path class="ln nf" d="M384 500 Q400 514 416 500"/></g>
+      <!-- 3: hăng hái -->
+      <g class="ld-face ld-f3"><circle class="pd" cx="358" cy="476" r="12"/><circle class="pd" cx="442" cy="476" r="12"/><circle cx="362" cy="472" r="4" fill="#fff"/><circle cx="446" cy="472" r="4" fill="#fff"/><path class="ln" d="M380 498 Q400 528 420 498 Z" style="fill:var(--ld-brown)"/><path d="M390 510 Q400 520 410 510 Q400 506 390 510 Z" fill="#F4A7A0"/></g>
+      <!-- 4: đầy năng lượng – mắt sao -->
+      <g class="ld-face ld-f4"><path class="ln" transform="translate(358 476) scale(.9)" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z" style="fill:var(--ld-orange)"/><path class="ln" transform="translate(442 476) scale(.9)" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z" style="fill:var(--ld-orange)"/><path class="ln" d="M376 496 Q400 534 424 496 Z" style="fill:var(--ld-brown)"/><path d="M388 512 Q400 524 412 512 Q400 506 388 512 Z" fill="#F4A7A0"/></g>
+    </g></g>
+    <!-- vạch tốc độ khi hăng hái -->
+    <g class="ld-speed"><path class="ln nf" d="M262 470 H232 M256 500 H214 M262 530 H236 M538 470 H568 M544 500 H586 M538 530 H564"/></g>
+
+    <!-- thanh nạp năng lượng -->
+    <text class="ld-label" x="168" y="752">NẠP NĂNG LƯỢNG</text>
+    <text class="ld-pct" id="ld-pct" x="632" y="752" text-anchor="end">0%</text>
+    <rect class="ink-fill" x="172" y="768" width="468" height="50" rx="25"/>
+    <rect class="ln" x="166" y="762" width="468" height="50" rx="25" style="fill:#fff"/>
+    <g clip-path="url(#ld-bar-clip)">
+      <rect x="166" y="762" width="468" height="50" style="fill:var(--ld-lime-neon)"/>
+      <rect class="ld-stripes" x="140" y="762" width="540" height="50" fill="url(#ld-stripe)"/>
+    </g>
+    <g transform="translate(134 787)"><g class="ld-bolt">
+      <circle class="ink-fill" cx="4" cy="4" r="30"/><circle class="ln" r="30" style="fill:var(--ld-lime-neon)"/>
+      <path class="ln" d="M4 -18 L-10 3 H1 L-4 18 L11 -4 H0 Z" style="fill:var(--ld-orange);stroke-width:3"/>
+    </g></g>
+    <text class="ld-msg" id="ld-msg" x="400" y="858" text-anchor="middle">Còn buồn ngủ quá…</text>
+  </svg>
+</div>
+<script src="js/loader.js"></script>
 <script src="js/icons.js"></script>
 <a class="sr" href="#main">Bỏ qua đến nội dung</a>
 <script src="js/header.js"></script>

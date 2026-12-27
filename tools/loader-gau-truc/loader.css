@@ -1,0 +1,69 @@
+/* ===== LaCa Coffee – Loading screen: bé gấu trúc LaCa hút cà phê "SLURP! SLURP!" =====
+   Thành phần độc lập: css/loader.css + js/loader.js + img/loader/laca-mascot.webp + khối #loader trong index.html.
+   Mascot ráp từ các bộ phận (đầu, tai, mũ, thân, tạp dề, tay, chân, đuôi, ly, ống hút…) để cử động riêng từng phần. */
+.loader {
+  --ld-brown: #322724;      /* nâu chủ đạo: thanh loading, chữ */
+  --ld-cream: #F2E9D8;      /* nền chính */
+  --ld-cream-2: #F5EEE1;    /* nền phụ: lòng thanh */
+  --ld-caramel: #B38A60;    /* nhấn phụ */
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+  background: var(--ld-cream); color: var(--ld-brown);
+  transition: opacity .6s ease, visibility 0s .6s;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+.no-loader .loader { display: none; }
+html.is-loading { overflow: hidden; }
+
+.loader__art { width: min(520px, 92vw, calc(92vh * 1100 / 1420)); height: auto; overflow: visible; }
+.loader__logo { font: 400 72px "Paytone One", "Arial Rounded MT Bold", sans-serif; fill: var(--ld-brown); }
+.loader__logo tspan { fill: var(--ld-caramel); font-size: 40px; }
+.loader__label { font: 400 40px "Patrick Hand", "Comic Sans MS", cursive; letter-spacing: .1em; fill: var(--ld-brown); }
+.loader__pct { font: 700 30px "Be Vietnam Pro", system-ui, sans-serif; fill: var(--ld-caramel); font-variant-numeric: tabular-nums; }
+.loader__bar { fill: var(--ld-cream-2); stroke: var(--ld-brown); stroke-width: 6; }
+#ld-fill { fill: var(--ld-brown); }
+.loader__slurp { font: 400 62px "Paytone One", "Arial Rounded MT Bold", sans-serif; fill: var(--ld-caramel); stroke: var(--ld-brown); stroke-width: 4; paint-order: stroke fill; }
+.pd-shadow { fill: var(--ld-caramel); opacity: .3; }
+.pd-drunk { fill: #F7EFE3; opacity: .93; }   /* phần ly đã uống hết (trong suốt) */
+.pd-flow { fill: none; stroke: #5A3420; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 12 16; }
+
+/* ---- chuyển động theo nhịp hút (1 nhịp = 1.4s); mọi tâm xoay tính theo khung của từng bộ phận ---- */
+.pd-body, .pd-head, .pd-hat, .pd-hold, .pd-arm-r, .pd-tail, .pd-ear-l, .pd-ear-r, .pd-bubble, .pd-spark, .pd-shadow, .loader__slurp { transform-box: fill-box; }
+.pd-body { transform-origin: 50% 100%; animation: pd-squash 1.4s ease-in-out infinite; }
+.pd-head { transform-origin: 50% 90%; animation: pd-nod 1.4s ease-in-out infinite; }
+.pd-hat { transform-origin: 30% 90%; animation: pd-hat 1.4s ease-in-out infinite; animation-delay: .12s; }
+.pd-ear-l { transform-origin: 80% 90%; animation: pd-ear 1.4s ease-in-out infinite; }
+.pd-ear-r { transform-origin: 20% 90%; animation: pd-ear 1.4s ease-in-out infinite reverse; }
+.pd-hold { transform-origin: 50% 100%; animation: pd-lift 1.4s ease-in-out infinite; }
+.pd-arm-r { transform-origin: 30% 30%; animation: pd-arm 1.4s ease-in-out infinite; }
+.pd-tail { transform-origin: 0% 50%; animation: pd-tail .7s ease-in-out infinite alternate; }
+.pd-flow { animation: pd-flow .45s linear infinite; }
+.pd-spark { transform-origin: center; animation: pd-spark 1.4s ease-in-out infinite; }
+.pd-spark:nth-child(2) { animation-delay: .15s; } .pd-spark:nth-child(3) { animation-delay: .3s; }
+.pd-bubble { transform-origin: 80% 100%; animation: pd-float 2.8s ease-in-out infinite; }
+.pd-shadow { transform-origin: center; animation: pd-shadow 1.4s ease-in-out infinite; }
+.loader__slurp { transform-origin: center; opacity: 0; animation: pd-slurp 1.4s ease-out infinite; }
+.loader__slurp--2 { animation-delay: .7s; }
+
+/* 100%: ngừng hút, gấu trúc nhảy vui một cái */
+.loader.is-ready .pd-flow, .loader.is-ready .pd-head, .loader.is-ready .pd-hold, .loader.is-ready .pd-hat { animation: none; }
+.loader.is-ready .pd-flow { opacity: 0; }
+.loader.is-ready .loader__slurp { animation: none; opacity: 0; }
+.loader.is-ready .pd-body { animation: pd-hop .5s ease-out 1; }
+
+@keyframes pd-squash { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .975); } }
+@keyframes pd-nod { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(-2deg) translateY(6px); } }
+@keyframes pd-hat { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg) translateY(-3px); } }
+@keyframes pd-ear { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes pd-lift { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(1.5deg); } }
+@keyframes pd-arm { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
+@keyframes pd-tail { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes pd-flow { to { stroke-dashoffset: -56; } }
+@keyframes pd-spark { 0%, 100% { opacity: .4; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes pd-float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.05); } }
+@keyframes pd-shadow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.04); } }
+@keyframes pd-slurp { 0% { opacity: 0; transform: scale(.4) rotate(-8deg); } 25% { opacity: 1; transform: scale(1.12) rotate(-4deg); } 45% { transform: scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1) rotate(-4deg) translateY(-12px); } }
+@keyframes pd-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-26px) scale(1.02, .98); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-body, .pd-head, .pd-hat, .pd-ear-l, .pd-ear-r, .pd-hold, .pd-arm-r, .pd-tail, .pd-flow, .pd-spark, .pd-bubble, .pd-shadow, .loader.is-ready .pd-body { animation: none; }
+  .loader__slurp { animation: none; opacity: 0; }
+}
